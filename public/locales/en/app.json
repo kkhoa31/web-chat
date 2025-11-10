@@ -1,0 +1,60 @@
+{
+  "title": "QGIM Client",
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome to your dashboard!"
+  },
+  "auth": {
+    "registerTitle": "Register",
+    "registerSubtitle": "Register form coming soon..."
+  },
+  "errors": {
+    "pageNotFound": "Page not found",
+    "goBackHome": "Go back home"
+  },
+  "chat": {
+    "messages": "Messages",
+    "searchConversations": "Search conversations...",
+    "all": "All",
+    "unread": "Unread",
+    "groups": "Groups",
+    "pinned": "Pinned",
+    "noConversations": "No conversations found",
+    "typeYourMessage": "Type your message...",
+    "channel": "Channel",
+    "typing": "typing...",
+    "activeNow": "Active now",
+    "today": "Today",
+    "attachFile": "Attach file",
+    "uploadImage": "Upload Image",
+    "uploadAudio": "Upload Audio",
+    "uploadVideo": "Upload Video",
+    "uploadFile": "Upload File",
+    "richTextEditor": "Rich Text Editor (⌘⇧E or Ctrl+Shift+E)",
+    "emojiStickers": "Emoji & Stickers"
+  },
+  "profile": {
+    "userProfile": "User Profile",
+    "viewManageUserInfo": "View and manage user information",
+    "bio": "Bio",
+    "contactInfo": "Contact Information",
+    "joined": "Joined",
+    "workInfo": "Work Information",
+    "message": "Message"
+  },
+  "group": {
+    "groupInfo": "Group Information",
+    "viewGroupDetails": "View group details, members, and settings",
+    "owner": "Owner",
+    "admin": "Admin",
+    "members": "members",
+    "description": "Description",
+    "searchMember": "Search",
+    "addMember": "Add Member",
+    "leave": "Leave",
+    "viewProfile": "View Profile",
+    "sendMessage": "Send Message",
+    "makeAdmin": "Make Admin",
+    "removeFromGroup": "Remove from Group"
+  }
+}

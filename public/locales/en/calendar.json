@@ -1,0 +1,19 @@
+{
+  "title": "Calendar",
+  "newEvent": "New Event",
+  "today": "Today",
+  "month": "Month",
+  "week": "Week",
+  "day": "Day",
+  "upcoming": "Upcoming",
+  "weekView": "Week View",
+  "dayView": "Day View",
+  "monthView": "Month View",
+  "time": "Time",
+  "location": "Location",
+  "joinMeeting": "Join Meeting",
+  "attendees": "attendees",
+  "editEvent": "Edit Event",
+  "wednesday": "Wednesday",
+  "allDay": "All day"
+}
