@@ -1,6 +1,6 @@
-import { LoginView } from '~/components/LoginView'
+import { LoginView } from '../../../components/LoginView'
 import { useNavigate } from 'react-router-dom'
-import { useAuthStore } from '~/store/auth.store'
+import { useAuthStore } from '../../../store/auth.store'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -15,11 +15,11 @@ export default function Login() {
       name: 'Test User',
       email: 'test@example.com',
     }
-    const mockToken = 'mock-token'
+    const mockToken = 'mock-jwt-token'
     
     setAuth(mockUser, mockToken)
-    // Navigate to app
-    navigate('/app/chat')
+    // Navigate to main app after successful login
+    navigate('/app/messages')
   }
 
   return <LoginView onLogin={handleLogin} />

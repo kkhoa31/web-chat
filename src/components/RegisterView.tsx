@@ -1,21 +1,21 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader } from "~/components/ui/card";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
+import { Card, CardContent, CardHeader } from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "~/components/ui/select";
+} from "./ui/select";
 import { MessageCircle, Eye, EyeOff } from "lucide-react";
 import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
-import illustrationImage from "~/assets/f5a349e777e13bfb702e5aa66b4164e9dc33e9a5.png";
-import { useTranslation } from "react-i18next";
-import { ThemeLanguageSwitcher } from "~/components/ThemeLanguageSwitcher";
+import { useLanguage } from "../lib/contexts/LanguageContext";
+import { useTranslation } from "../lib/translations";
+import { ThemeLanguageSwitcher } from "./ThemeLanguageSwitcher";
 
 interface RegisterViewProps {
   inviteCode: string;
@@ -53,7 +53,8 @@ export function RegisterView({
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("");
   
-  const { t } = useTranslation('auth');
+  const { language } = useLanguage();
+  const t = useTranslation(language);
 
   const {
     register,
@@ -76,7 +77,7 @@ export function RegisterView({
       );
       return () => clearTimeout(timer);
     }
-    return undefined;
+    return () => {}; // Return empty cleanup function when countdown <= 0
   }, [countdown]);
 
   const handleSendVerificationCode = () => {
@@ -91,7 +92,7 @@ export function RegisterView({
 
   const onSubmit = async (data: RegisterFormData) => {
     setIsLoading(true);
-    setLoadingMessage(t("creatingAccount", "creatingAccount"));
+    setLoadingMessage(t.creatingAccount);
 
     try {
       // Mock registration API call
@@ -104,7 +105,7 @@ export function RegisterView({
       });
 
       // Auto-login after successful registration
-      setLoadingMessage(t("loggingIn", "loggingIn"));
+      setLoadingMessage(t.loggingIn);
       
       // Mock auto-login API call with the phone and password
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -270,11 +271,11 @@ export function RegisterView({
                 />
               </div>
               <h1 className="text-3xl text-gray-900 dark:text-white">
-                {t("appName", "appName")}
+                {t.appName}
               </h1>
             </div>
             <p className="text-gray-600 dark:text-gray-400">
-              {t("createAccountSubtitle", "createAccountSubtitle")}
+              {t.createAccountSubtitle}
             </p>
           </motion.div>
 
@@ -284,7 +285,7 @@ export function RegisterView({
             <div className="absolute inset-0 -inset-x-8 -inset-y-8 flex items-center justify-center pointer-events-none">
               <div className="w-full max-w-xl aspect-square opacity-15 dark:opacity-10">
                 <img
-                  src={illustrationImage}
+                  src="/placeholder-illustration.png"
                   alt="Chat Network Illustration"
                   className="w-full h-full object-contain"
                 />
@@ -302,10 +303,10 @@ export function RegisterView({
                 <CardHeader className="space-y-4 pb-4 pt-8 px-8">
                   <div className="flex flex-col items-center text-center">
                     <h2 className="text-3xl text-gray-900 dark:text-white">
-                      {t("createAccount", "createAccount")}
+                      {t.createAccount}
                     </h2>
                     <p className="text-gray-600 dark:text-gray-400 mt-2">
-                      {t("createAccountSubtitle", "createAccountSubtitle")}
+                      {t.createAccountSubtitle}
                     </p>
                   </div>
                 </CardHeader>
@@ -321,23 +322,23 @@ export function RegisterView({
                         htmlFor="name"
                         className="text-gray-700 dark:text-gray-300"
                       >
-                        {t("fullName", "fullName")}{" "}
+                        {t.fullName}{" "}
                         <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="name"
                         type="text"
-                        placeholder={t("enterFullName", "enterFullName")}
+                        placeholder={t.enterFullName}
                         className="h-12 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-xl px-4 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
                         {...register("name", {
-                          required: t("nameRequired", "nameRequired"),
+                          required: t.nameRequired,
                           minLength: {
                             value: 2,
-                            message: t("nameMinLength", "nameMinLength"),
+                            message: t.nameMinLength,
                           },
                           maxLength: {
                             value: 20,
-                            message: t("nameMaxLength", "nameMaxLength"),
+                            message: t.nameMaxLength,
                           },
                         })}
                       />
@@ -358,7 +359,7 @@ export function RegisterView({
                         htmlFor="phone"
                         className="text-gray-700 dark:text-gray-300"
                       >
-                        {t("phoneNumber", "phoneNumber")}{" "}
+                        {t.phoneNumber}{" "}
                         <span className="text-red-500">*</span>
                       </Label>
                       <div className="flex gap-2">
@@ -386,21 +387,21 @@ export function RegisterView({
                         <Input
                           id="phone"
                           type="tel"
-                          placeholder={t("enterPhoneNumber", "enterPhoneNumber")}
+                          placeholder={t.enterPhoneNumber}
                           className="flex-1 h-12 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-xl px-4 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
                           {...register("phone", {
-                            required: t("phoneRequired", "phoneRequired"),
+                            required: t.phoneRequired,
                             pattern: {
                               value: /^[0-9]+$/,
-                              message: t("phoneOnlyNumbers", "phoneOnlyNumbers"),
+                              message: t.phoneOnlyNumbers,
                             },
                             minLength: {
                               value: 7,
-                              message: t("phoneMinLength", "phoneMinLength"),
+                              message: t.phoneMinLength,
                             },
                             maxLength: {
                               value: 15,
-                              message: t("phoneMaxLength", "phoneMaxLength"),
+                              message: t.phoneMaxLength,
                             },
                           })}
                         />
@@ -422,17 +423,17 @@ export function RegisterView({
                         htmlFor="verificationCode"
                         className="text-gray-700 dark:text-gray-300"
                       >
-                        {t("verificationCode", "verificationCode")}{" "}
+                        {t.verificationCode}{" "}
                         <span className="text-red-500">*</span>
                       </Label>
                       <div className="flex gap-2">
                         <Input
                           id="verificationCode"
                           type="text"
-                          placeholder={t("enterVerificationCode", "enterVerificationCode")}
+                          placeholder={t.enterVerificationCode}
                           className="flex-1 h-12 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-xl px-4 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
                           {...register("verificationCode", {
-                            required: t("codeRequired", "codeRequired"),
+                            required: t.codeRequired,
                           })}
                         />
                         <Button
@@ -449,8 +450,8 @@ export function RegisterView({
                           {countdown > 0
                             ? `${countdown}s`
                             : isCodeSent
-                              ? t("resend", "resend")
-                              : t("sendCode", "sendCode")}
+                              ? t.resend
+                              : t.sendCode}
                         </Button>
                       </div>
                       {errors.verificationCode && (
@@ -470,7 +471,7 @@ export function RegisterView({
                         htmlFor="password"
                         className="text-gray-700 dark:text-gray-300"
                       >
-                        {t("password", "password")}{" "}
+                        {t.password}{" "}
                         <span className="text-red-500">*</span>
                       </Label>
                       <div className="relative">
@@ -479,17 +480,17 @@ export function RegisterView({
                           type={
                             showPassword ? "text" : "password"
                           }
-                          placeholder={t("enterPassword", "enterPassword")}
+                          placeholder={t.enterPassword}
                           className="pr-12 h-12 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-xl px-4 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
                           {...register("password", {
-                            required: t("passwordRequired", "passwordRequired"),
+                            required: t.passwordRequired,
                             minLength: {
                               value: 6,
-                              message: t("passwordMinLength", "passwordMinLength"),
+                              message: t.passwordMinLength,
                             },
                             maxLength: {
                               value: 20,
-                              message: t("passwordMaxLength", "passwordMaxLength"),
+                              message: t.passwordMaxLength,
                             },
                           })}
                         />
@@ -524,7 +525,7 @@ export function RegisterView({
                         htmlFor="companyCode"
                         className="text-gray-700 dark:text-gray-300"
                       >
-                        {t("companyCode", "companyCode")}
+                        {t.companyCode}
                       </Label>
                       <Input
                         id="companyCode"
@@ -540,7 +541,7 @@ export function RegisterView({
                       disabled={isLoading}
                       className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 rounded-xl shadow-lg shadow-blue-600/30 hover:shadow-xl hover:shadow-blue-600/40 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {isLoading ? t("pleaseWait", "pleaseWait") : t("createAccount", "createAccount")}
+                      {isLoading ? t.pleaseWait : t.createAccount}
                     </Button>
                   </form>
 
@@ -553,7 +554,7 @@ export function RegisterView({
                         disabled={isLoading}
                         className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors disabled:opacity-50"
                       >
-                        {t("backToInviteCode", "backToInviteCode")}
+                        {t.backToInviteCode}
                       </button>
                     </div>
                   )}
@@ -601,7 +602,7 @@ export function RegisterView({
                 {loadingMessage}
               </motion.h3>
               <p className="text-gray-600 dark:text-gray-400">
-                {t("onlyTakesMoment", "onlyTakesMoment")}
+                {t.onlyTakesMoment}
               </p>
             </div>
           </motion.div>

@@ -1,13 +1,13 @@
-import { useState, useEffect, createElement } from 'react';
-import { Button } from '~/components/ui/button';
-import { Card, CardContent } from '~/components/ui/card';
+import React, { useState } from 'react';
+import { Button } from './ui/button';
+import { Card, CardContent } from './ui/card';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from '~/components/ui/carousel';
+} from './ui/carousel';
 import { MessageCircle, ChevronRight } from 'lucide-react';
 
 // Real-time Chat Illustrations
@@ -377,7 +377,7 @@ export function HomeView({ onGetStarted }: HomeViewProps) {
   const [api, setApi] = useState<any>();
   const [current, setCurrent] = useState(0);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!api) {
       return;
     }
@@ -497,7 +497,7 @@ export function HomeView({ onGetStarted }: HomeViewProps) {
                           <div className="grid lg:grid-cols-2">
                             <div className="flex items-center justify-center p-6 lg:p-10 order-2 lg:order-1">
                               <div className="w-full max-w-md">
-                                {createElement(slide.illustration!)}
+                                {React.createElement(slide.illustration!)}
                               </div>
                             </div>
 

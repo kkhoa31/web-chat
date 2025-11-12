@@ -1,98 +1,86 @@
+import React from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Badge } from './ui/badge';
-import { formatDistanceToNow } from 'date-fns';
-import { Pin, Volume2, VolumeX } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { UserStatus } from './UserStatus';
+import { ConversationBadge } from './ConversationBadge';
 
 interface ChatListItemProps {
-  id: string;
-  name: string;
   avatar?: string;
+  name: string;
   lastMessage: string;
-  lastMessageTime: Date;
-  isOnline?: boolean;
+  timestamp: string;
   unreadCount?: number;
-  isPinned?: boolean;
-  isMuted?: boolean;
-  isGroup?: boolean;
-  memberCount?: number;
-  onClick?: () => void;
+  status?: 'online' | 'offline' | 'away' | 'busy';
   isActive?: boolean;
+  isPinned?: boolean;
+  isTyping?: boolean;
+  onClick?: () => void;
+  badges?: Array<'question' | 'bug' | 'request' | 'help-wanted' | 'hacktoberfest' | 'follow-up'>;
+  subtitle?: string;
 }
 
 export function ChatListItem({
-  id: _id,
-  name,
   avatar,
+  name,
   lastMessage,
-  lastMessageTime,
-  isOnline = false,
+  timestamp,
   unreadCount = 0,
-  isPinned = false,
-  isMuted = false,
-  isGroup = false,
-  memberCount,
-  onClick,
+  status = 'offline',
   isActive = false,
+  isPinned = false,
+  isTyping = false,
+  onClick,
+  badges = [],
+  subtitle,
 }: ChatListItemProps) {
-  const { t: _t } = useTranslation();
-  const timeAgo = formatDistanceToNow(lastMessageTime, { addSuffix: true });
-
   return (
     <div
-      className={`
-        relative flex items-center gap-3 p-3 cursor-pointer rounded-lg transition-colors
-        hover:bg-accent/50
-        ${isActive ? 'bg-accent' : ''}
-        ${isPinned ? 'border-l-2 border-primary' : ''}
-      `}
       onClick={onClick}
+      className={`flex items-start gap-3 p-4 cursor-pointer transition-all ${
+        isActive ? 'bg-blue-50 dark:bg-blue-950/50 border-l-4 border-blue-600 pl-[14px]' : 'hover:bg-gray-50/80 dark:hover:bg-gray-800/50'
+      }`}
     >
-      {/* Avatar */}
       <div className="relative shrink-0">
         <Avatar className="w-12 h-12">
-          <AvatarImage src={avatar} alt={name} />
-          <AvatarFallback>
-            {name.substring(0, 2).toUpperCase()}
-          </AvatarFallback>
+          <AvatarImage src={avatar} />
+          <AvatarFallback>{name[0]}</AvatarFallback>
         </Avatar>
-
-        {/* Online indicator for direct messages */}
-        {!isGroup && isOnline && (
-          <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-background rounded-full" />
-        )}
+        <div className="absolute bottom-0 right-0">
+          <UserStatus status={status} size="sm" />
+        </div>
       </div>
 
-      {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between mb-1">
-                    <h3 className="text-sm md:text-base font-medium text-gray-900 dark:text-gray-100 truncate flex items-center gap-1.5">
-            {name}
-            {isPinned && <Pin className="w-3 h-3 text-primary" />}
-            {isMuted && <VolumeX className="w-3 h-3 text-muted-foreground" />}
-          </h3>
-          <div className="flex items-center gap-1">
-            <span className="text-xs text-muted-foreground">{timeAgo}</span>
-            {unreadCount > 0 && (
-              <Badge variant="destructive" className="text-xs min-w-5 h-5 px-1">
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </Badge>
-            )}
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <h4 className={`truncate dark:text-white ${unreadCount > 0 ? 'font-semibold' : ''}`}>
+              {name}
+            </h4>
+            {isPinned && <span className="text-gray-400 dark:text-gray-500 text-sm shrink-0">📌</span>}
           </div>
+          <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap ml-2 shrink-0">{timestamp}</span>
         </div>
 
-        <div className="flex items-center gap-1">
-          {isMuted && <VolumeX className="w-3 h-3 text-muted-foreground" />}
-          <p className="text-sm text-muted-foreground truncate">{lastMessage}</p>
-        </div>
-      </div>
+        {subtitle && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">{subtitle}</p>
+        )}
 
-      {/* Status indicators */}
-      <div className="flex flex-col items-end gap-1">
-        {isGroup && memberCount && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Volume2 className="w-3 h-3" />
-            {memberCount}
+        <div className="flex items-start justify-between gap-2 mb-1.5">
+          <p className={`text-sm truncate flex-1 ${unreadCount > 0 ? 'font-medium text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-400'}`}>
+            {isTyping ? <span className="text-blue-600 dark:text-blue-400 italic">đang nhập...</span> : lastMessage}
+          </p>
+          {unreadCount > 0 && (
+            <Badge className="bg-blue-500 text-white rounded-full min-w-[20px] h-5 flex items-center justify-center shrink-0 px-1.5">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </Badge>
+          )}
+        </div>
+
+        {badges.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {badges.map((badge, index) => (
+              <ConversationBadge key={index} type={badge} />
+            ))}
           </div>
         )}
       </div>

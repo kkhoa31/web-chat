@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-/// <reference types="./types/platform.types" />
 
 interface ImportMetaEnv {
   readonly VITE_API_URL: string

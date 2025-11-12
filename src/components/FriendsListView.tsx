@@ -1,129 +1,366 @@
-import { useState } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { Button } from './ui/button';
+import React, { useState } from 'react';
 import { Input } from './ui/input';
+import { Button } from './ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Badge } from './ui/badge';
-import { Search, UserPlus, MoreHorizontal } from 'lucide-react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
-import { useTranslation } from 'react-i18next';
-import { CardHeader, CardTitle, CardContent } from './ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from './ui/dropdown-menu';
+import { Search, ChevronDown, Filter, MoreVertical, Check, Info, Tag, Edit, Ban, UserMinus, ChevronRight, Settings } from 'lucide-react';
+import { useLanguage } from '../lib/contexts/LanguageContext';
+import { useTranslation } from '../lib/translations';
+import { UserStatus } from './UserStatus';
+import { mockContacts, mockCategories } from '../lib/mockData';
+import { ManageCategoriesModal } from './ManageCategoriesModal';
+import { AddCategoryModal } from './AddCategoryModal';
 
-const mockFriends = [
-  {
-    id: '1',
-    name: 'Alice Johnson',
-    avatar: '/avatars/alice.jpg',
-    status: 'online',
-    lastMessage: 'Hey, how are you?',
-    lastMessageTime: '2m ago',
-    isOnline: true,
-  },
-  {
-    id: '2',
-    name: 'Bob Smith',
-    avatar: '/avatars/bob.jpg',
-    status: 'offline',
-    lastMessage: 'See you tomorrow!',
-    lastMessageTime: '1h ago',
-    isOnline: false,
-  },
-  {
-    id: '3',
-    name: 'Carol White',
-    avatar: '/avatars/carol.jpg',
-    status: 'online',
-    lastMessage: 'Thanks for the help!',
-    lastMessageTime: '3h ago',
-    isOnline: true,
-  },
-];
+type SortType = 'az' | 'za';
+type FilterType = 'all' | string; // 'all' or category id
 
-export function FriendsListView() {
-  const { t } = useTranslation();
+interface FriendsListViewProps {
+  onChatWithFriend?: (friendId: string) => void;
+}
+
+export function FriendsListView({ onChatWithFriend }: FriendsListViewProps) {
+  const { language } = useLanguage();
+  const t = useTranslation(language);
   const [searchQuery, setSearchQuery] = useState('');
-  const [friends] = useState(mockFriends);
+  const [sortType, setSortType] = useState<SortType>('az');
+  const [filterType, setFilterType] = useState<FilterType>('all');
+  const [showManageCategories, setShowManageCategories] = useState(false);
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [categories, setCategories] = useState(mockCategories);
 
-  const filteredFriends = friends.filter(friend =>
-    friend.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Convert mockContacts object to array
+  const friendsList = Object.values(mockContacts);
+  const totalFriends = friendsList.length;
+
+  // Filter and sort friends
+  const filteredFriends = friendsList
+    .filter((friend) => 
+      friend.name.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (sortType === 'az') {
+        return a.name.localeCompare(b.name);
+      } else {
+        return b.name.localeCompare(a.name);
+      }
+    });
+
+  // Group by first letter
+  const groupedFriends = filteredFriends.reduce((acc, friend) => {
+    const firstLetter = friend.name[0].toUpperCase();
+    if (!acc[firstLetter]) {
+      acc[firstLetter] = [];
+    }
+    acc[firstLetter].push(friend);
+    return acc;
+  }, {} as Record<string, typeof friendsList>);
+
+  const handleOpenManageCategories = () => {
+    setShowManageCategories(true);
+  };
+
+  const handleAddCategory = () => {
+    setShowManageCategories(false);
+    setShowAddCategory(true);
+  };
+
+  const handleBackToManage = () => {
+    setShowAddCategory(false);
+    setShowManageCategories(true);
+  };
+
+  const handleAddNewCategory = (name: string, color: string) => {
+    const newCategory = {
+      id: `cat${categories.length + 1}`,
+      name,
+      color,
+    };
+    setCategories([...categories, newCategory]);
+    setShowAddCategory(false);
+    setShowManageCategories(true);
+  };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="h-full flex flex-col bg-white dark:bg-gray-900">
       {/* Header */}
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg font-semibold">{t('contacts:friends')}</CardTitle>
+      <div className="shrink-0 p-4 md:p-6 border-b dark:border-gray-700">
+        <div className="flex items-center gap-2 mb-4">
+          <h2 className="dark:text-white">{t.friendsList}</h2>
+        </div>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          {t.friends} ({totalFriends})
+        </p>
+      </div>
+
+      {/* Search and Filters */}
+      <div className="shrink-0 p-4 space-y-3 border-b dark:border-gray-700">
+        {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
-            placeholder={t('contacts:searchFriends')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            placeholder={t.search}
+            className="pl-10 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
           />
         </div>
-      </CardHeader>
+
+        {/* Sort and Filter */}
+        <div className="flex gap-2">
+          {/* Sort Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="flex-1 justify-between dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:bg-gray-700"
+              >
+                <span className="text-sm">
+                  {sortType === 'az' ? t.sortAZ : t.sortZA}
+                </span>
+                <ChevronDown className="w-4 h-4 ml-2" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-[200px] dark:bg-gray-800 dark:border-gray-700">
+              <DropdownMenuItem
+                onClick={() => setSortType('az')}
+                className="dark:hover:bg-gray-700 dark:text-white"
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span>{t.sortAZ}</span>
+                  {sortType === 'az' && <Check className="w-4 h-4" />}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setSortType('za')}
+                className="dark:hover:bg-gray-700 dark:text-white"
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span>{t.sortZA}</span>
+                  {sortType === 'za' && <Check className="w-4 h-4" />}
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Filter Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="flex-1 justify-between dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:bg-gray-700"
+              >
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4" />
+                  <span className="text-sm">{t.filter}</span>
+                </div>
+                <ChevronDown className="w-4 h-4 ml-2" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[220px] dark:bg-gray-800 dark:border-gray-700">
+              <DropdownMenuItem
+                onClick={() => setFilterType('all')}
+                className="dark:hover:bg-gray-700 dark:text-white"
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span>{t.all}</span>
+                  {filterType === 'all' && <Check className="w-4 h-4" />}
+                </div>
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator className="dark:bg-gray-700" />
+              
+              <DropdownMenuItem
+                className="dark:hover:bg-gray-700 dark:text-white cursor-default"
+                onSelect={(e) => e.preventDefault()}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span>{t.categories}</span>
+                  <ChevronDown className="w-4 h-4 -rotate-90" />
+                </div>
+              </DropdownMenuItem>
+
+              {categories.map((category) => (
+                <DropdownMenuItem
+                  key={category.id}
+                  onClick={() => setFilterType(category.id)}
+                  className="dark:hover:bg-gray-700 dark:text-white pl-6"
+                >
+                  <div className="flex items-center gap-2 flex-1">
+                    <div
+                      className="w-3 h-3 rounded-full"
+                      style={{ backgroundColor: category.color }}
+                    />
+                    <span className="text-sm">{category.name}</span>
+                  </div>
+                  {filterType === category.id && <Check className="w-4 h-4" />}
+                </DropdownMenuItem>
+              ))}
+
+              <DropdownMenuSeparator className="dark:bg-gray-700" />
+
+              <DropdownMenuItem
+                onClick={handleOpenManageCategories}
+                className="dark:hover:bg-gray-700 text-blue-600 dark:text-blue-400"
+              >
+                {t.manageCategories}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
 
       {/* Friends List */}
-      <CardContent className="flex-1 overflow-y-auto">
-        <div className="space-y-2">
-          {filteredFriends.map((friend) => (
-            <div
-              key={friend.id}
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent cursor-pointer transition-colors"
-            >
-              <div className="relative">
-                <Avatar className="w-10 h-10">
-                  <AvatarImage src={friend.avatar} alt={friend.name} />
-                  <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                {friend.isOnline && (
-                  <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-background rounded-full" />
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="font-medium truncate">{friend.name}</p>
-                  <Badge variant={friend.isOnline ? 'default' : 'secondary'} className="text-xs">
-                    {friend.status}
-                  </Badge>
-                </div>
-                <p className="text-sm text-muted-foreground truncate">{friend.lastMessage}</p>
-              </div>
-
-              <div className="flex flex-col items-end gap-1">
-                <span className="text-xs text-muted-foreground">{friend.lastMessageTime}</span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      <MoreHorizontal className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem>{t('contacts:sendMessage')}</DropdownMenuItem>
-                    <DropdownMenuItem>{t('contacts:viewProfile')}</DropdownMenuItem>
-                    <DropdownMenuItem>Remove Friend</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent">
+        {filteredFriends.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full p-8">
+            <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+              <Search className="w-10 h-10 text-gray-400" />
             </div>
-          ))}
-        </div>
+            <p className="text-gray-500 dark:text-gray-400 text-center">
+              {searchQuery ? 'Không tìm thấy kết quả' : t.noFriends}
+            </p>
+          </div>
+        ) : (
+          <div className="p-4">
+            {Object.keys(groupedFriends).sort().map((letter) => (
+              <div key={letter} className="mb-6">
+                <div className="text-sm text-gray-500 dark:text-gray-400 mb-2 px-2">
+                  {letter}
+                </div>
+                <div className="space-y-1">
+                  {groupedFriends[letter].map((friend) => (
+                    <div
+                      key={friend.id}
+                      className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer group"
+                      onClick={() => onChatWithFriend?.(friend.id)}
+                    >
+                      <div className="relative shrink-0">
+                        <Avatar className="w-12 h-12">
+                          <AvatarImage src={friend.avatar} />
+                          <AvatarFallback>
+                            {friend.name.split(' ').map(n => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="absolute bottom-0 right-0">
+                          <UserStatus status={friend.status} size="sm" />
+                        </div>
+                      </div>
 
-        {filteredFriends.length === 0 && (
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">{t('contacts:noFriends')}</p>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="truncate dark:text-white">{friend.name}</h4>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                          {friend.role}
+                        </p>
+                      </div>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <MoreVertical className="w-5 h-5 text-gray-400" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-[200px] dark:bg-gray-800 dark:border-gray-700">
+                          <DropdownMenuItem className="dark:hover:bg-gray-700 dark:text-white">
+                            <Info className="w-4 h-4 mr-2" />
+                            {t.viewInfo}
+                          </DropdownMenuItem>
+                          
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <div className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-white">
+                                <Tag className="w-4 h-4 mr-2" />
+                                <span className="flex-1">{t.categorize}</span>
+                                <ChevronRight className="w-4 h-4 ml-2" />
+                              </div>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent 
+                              side="right" 
+                              className="w-[180px] dark:bg-gray-800 dark:border-gray-700"
+                            >
+                              {categories.map((category) => (
+                                <DropdownMenuItem
+                                  key={category.id}
+                                  className="dark:hover:bg-gray-700 dark:text-white"
+                                >
+                                  <div
+                                    className="w-3 h-3 rounded-full mr-2"
+                                    style={{ backgroundColor: category.color }}
+                                  />
+                                  {category.name}
+                                </DropdownMenuItem>
+                              ))}
+                              <DropdownMenuSeparator className="dark:bg-gray-700" />
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenManageCategories();
+                                }}
+                                className="dark:hover:bg-gray-700 text-blue-600 dark:text-blue-400"
+                              >
+                                <Settings className="w-4 h-4 mr-2" />
+                                {t.manageCategories}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+
+                          <DropdownMenuItem className="dark:hover:bg-gray-700 dark:text-white">
+                            <Edit className="w-4 h-4 mr-2" />
+                            {t.setNickname}
+                          </DropdownMenuItem>
+
+                          <DropdownMenuSeparator className="dark:bg-gray-700" />
+
+                          <DropdownMenuItem className="dark:hover:bg-gray-700 dark:text-white">
+                            <Ban className="w-4 h-4 mr-2" />
+                            {t.blockUser}
+                          </DropdownMenuItem>
+
+                          <DropdownMenuItem className="dark:hover:bg-gray-700 text-red-600 dark:text-red-400">
+                            <UserMinus className="w-4 h-4 mr-2" />
+                            {t.unfriend}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )}
-      </CardContent>
-
-      {/* Add Friend Button */}
-      <div className="p-4 border-t">
-        <Button className="w-full">
-          <UserPlus className="w-4 h-4 mr-2" />
-          {t('contacts:addFriend')}
-        </Button>
       </div>
+
+      {/* Modals */}
+      <ManageCategoriesModal
+        open={showManageCategories}
+        onOpenChange={setShowManageCategories}
+        categories={categories}
+        onAddCategory={handleAddCategory}
+      />
+
+      <AddCategoryModal
+        open={showAddCategory}
+        onOpenChange={(open) => {
+          setShowAddCategory(open);
+          if (!open) {
+            setShowManageCategories(true);
+          }
+        }}
+        onBack={handleBackToManage}
+        onAdd={handleAddNewCategory}
+      />
     </div>
   );
 }

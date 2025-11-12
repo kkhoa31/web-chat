@@ -2,12 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { RouterProvider } from 'react-router-dom'
 
-import { ThemeProvider } from '~/lib/contexts/ThemeContext'
-import { router } from '~/router'
-import '~/lib/i18n'
-import '~/styles/globals.css'
+import App from './App'
+import './lib/i18n'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,22 +15,16 @@ const queryClient = new QueryClient({
       retry: 1,
     },
     mutations: {
-      retry: 1,
+      retry: false,
     },
   },
 })
 
-const rootElement = document.getElementById('root')
-if (!rootElement) {
-  throw new Error('Root element not found')
-}
-createRoot(rootElement).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-        <ReactQueryDevtools initialIsOpen={false} />
-      </QueryClientProvider>
-    </ThemeProvider>
-  </StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <App />
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
+  </StrictMode>,
 )

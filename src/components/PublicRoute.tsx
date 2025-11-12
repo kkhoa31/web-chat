@@ -1,17 +1,16 @@
-import { useAuthStore } from '~/store/auth.store'
 import { Navigate } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { useAuthStore } from '../store/auth.store'
 
 interface PublicRouteProps {
-  children: ReactNode
+  children: React.ReactNode
 }
 
 export default function PublicRoute({ children }: PublicRouteProps) {
-  const { isAuthenticated } = useAuthStore()
-
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />
+    return <Navigate to="/app" replace />
   }
-
+  
   return <>{children}</>
 }

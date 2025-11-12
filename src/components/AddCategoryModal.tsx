@@ -10,7 +10,8 @@ import {
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { ChevronLeft, Check } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useLanguage } from '../lib/contexts/LanguageContext';
+import { useTranslation } from '../lib/translations';
 
 interface AddCategoryModalProps {
   open: boolean;
@@ -36,16 +37,16 @@ export function AddCategoryModal({
   onBack,
   onAdd 
 }: AddCategoryModalProps) {
-  
-  const { t } = useTranslation("auth");
+  const { language } = useLanguage();
+  const t = useTranslation(language);
   const [categoryName, setCategoryName] = useState('');
-  const [selectedColor, setSelectedColor] = useState<string>(COLORS[0]!);
+  const [selectedColor, setSelectedColor] = useState(COLORS[0]);
 
   const handleAdd = () => {
-    if (categoryName.trim() && selectedColor) {
+    if (categoryName.trim()) {
       onAdd(categoryName, selectedColor);
       setCategoryName('');
-      setSelectedColor(COLORS[0]!);
+      setSelectedColor(COLORS[0]);
     }
   };
 
@@ -60,7 +61,7 @@ export function AddCategoryModal({
             >
               <ChevronLeft className="h-5 w-5 dark:text-gray-400" />
             </button>
-            <DialogTitle className="dark:text-white">{t("addCategory", "addCategory")}</DialogTitle>
+            <DialogTitle className="dark:text-white">{t.addCategory}</DialogTitle>
           </div>
           <DialogDescription className="sr-only">
             Create a new category for organizing your contacts
@@ -71,13 +72,13 @@ export function AddCategoryModal({
           {/* Category Name */}
           <div className="space-y-2">
             <label className="text-sm dark:text-white">
-              {t("categoryName", "categoryName")}
+              {t.categoryName}
             </label>
             <div className="relative">
               <Input
                 value={categoryName}
                 onChange={(e) => setCategoryName(e.target.value)}
-                placeholder={t("enterCategoryName", "Enter category name")}
+                placeholder={t.enterCategoryName}
                 className="pr-12 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
               />
               <div
@@ -90,7 +91,7 @@ export function AddCategoryModal({
           {/* Color Picker */}
           <div className="space-y-2">
             <label className="text-sm dark:text-white">
-              {t("tagColor", "tagColor")}
+              {t.tagColor}
             </label>
             <div className="flex gap-2">
               {COLORS.map((color) => (
@@ -111,13 +112,13 @@ export function AddCategoryModal({
           {/* Assigned Chats */}
           <div className="space-y-2">
             <label className="text-sm dark:text-white">
-              {t("assignedChats", "assignedChats")}
+              {t.assignedChats}
             </label>
             <Button
               variant="ghost"
               className="w-full text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
             >
-              + {t("addChat", "addChat")}
+              + {t.addChat}
             </Button>
           </div>
         </div>
@@ -131,14 +132,14 @@ export function AddCategoryModal({
             }}
             className="dark:text-gray-400 dark:hover:bg-gray-800"
           >
-            {t("cancel", "cancel")}
+            {t.cancel}
           </Button>
           <Button
             onClick={handleAdd}
             disabled={!categoryName.trim()}
             className="bg-blue-600 hover:bg-blue-700 text-white"
           >
-            {t("addCategory", "addCategory")}
+            {t.addCategory}
           </Button>
         </DialogFooter>
       </DialogContent>

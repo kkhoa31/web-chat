@@ -93,12 +93,11 @@ export function RichTextEditor({
           e.preventDefault();
           execCommand('underline');
           break;
-        case 'k': {
+        case 'k':
           e.preventDefault();
           const url = prompt('Enter URL:');
           if (url) execCommand('createLink', url);
           break;
-        }
         case 'z':
           e.preventDefault();
           if (e.shiftKey) {

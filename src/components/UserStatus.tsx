@@ -1,3 +1,5 @@
+import React from 'react';
+
 interface UserStatusProps {
   status: 'online' | 'offline' | 'away' | 'busy';
   size?: 'sm' | 'md' | 'lg';
@@ -28,7 +30,7 @@ export function UserStatus({ status, size = 'md', showLabel = false }: UserStatu
   return (
     <div className="flex items-center gap-2">
       <div className={`${sizeClasses[size]} ${statusColors[status]} rounded-full border-2 border-white`} />
-      {showLabel && <span className="text-sm text-gray-600 dark:text-gray-400">{statusLabels[status]}</span>}
+      {showLabel && <span className="text-sm text-gray-600">{statusLabels[status]}</span>}
     </div>
   );
 }

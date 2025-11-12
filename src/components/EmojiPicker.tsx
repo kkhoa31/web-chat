@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Search, Smile, Heart, Coffee, Clock, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, Smile, Heart, Coffee, Flag, Clock, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
@@ -55,7 +55,12 @@ export function EmojiPicker({ onSelect, onClose }: EmojiPickerProps) {
   const [search, setSearch] = useState('');
   const [selectedTab, setSelectedTab] = useState('recent');
 
-  // TODO: Implement emoji search functionality using filteredEmojis
+  const filteredEmojis = React.useMemo(() => {
+    if (!search) return EMOJI_CATEGORIES[selectedTab as keyof typeof EMOJI_CATEGORIES] || EMOJI_CATEGORIES.recent;
+    
+    // Simple search - in real app, would use emoji names
+    return Object.values(EMOJI_CATEGORIES).flat();
+  }, [search, selectedTab]);
 
   return (
     <div className="w-80 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">

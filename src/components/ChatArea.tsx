@@ -13,55 +13,12 @@ import {
   Info,
   PanelLeftClose,
   PanelRightClose,
+  X,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
-interface Message {
-  id: string;
-  message: string;
-  timestamp: string;
-  isSent: boolean;
-  userName?: string;
-  avatar?: string;
-  status: 'read' | 'delivered' | 'sent' | 'sending';
-  image?: string;
-  audio?: { url: string; duration: string };
-  video?: { url: string; duration: string };
-}
-
-interface ChatInfo {
-  name: string;
-  members?: number;
-  avatar: string;
-  status: 'online' | 'offline' | 'away';
-  isGroup: boolean;
-  userData?: User;
-  description?: string;
-  createdDate?: string;
-  groupMembers?: Array<{
-    id: string;
-    name: string;
-    avatar: string;
-    status: 'online' | 'offline' | 'away';
-    role: 'owner' | 'admin' | 'member';
-  }>;
-}
-
-interface User {
-  id: string;
-  name: string;
-  username?: string;
-  avatar: string;
-  status: 'online' | 'offline' | 'away';
-  email?: string;
-  phone?: string;
-  location?: string;
-  jobTitle?: string;
-  department?: string;
-  joinDate?: string;
-  bio?: string;
-  timezone?: string;
-}
+type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read';
 
 interface ChatAreaProps {
   chatId: string;
@@ -72,8 +29,7 @@ interface ChatAreaProps {
 }
 
 export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, showSidebar }: ChatAreaProps) {
-  const { t } = useTranslation();
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = useState([
     {
       id: '1',
       message: 'omg, this is amazing',
@@ -81,7 +37,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       isSent: false,
       userName: 'Florencio Dorrance',
       avatar: '',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '2',
@@ -89,7 +45,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '14:46',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '3',
@@ -97,7 +53,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '14:47',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
       image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400',
     },
     {
@@ -105,7 +61,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       message: 'How are you?',
       timestamp: '14:48',
       isSent: true,
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '5',
@@ -113,7 +69,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '14:49',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
       audio: {
         url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
         duration: '2:45',
@@ -125,7 +81,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '14:50',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '7',
@@ -133,28 +89,28 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '14:51',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '8',
       message: 'woohoooo',
       timestamp: '14:52',
       isSent: true,
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '9',
       message: 'Haha oh man',
       timestamp: '14:53',
       isSent: true,
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '10',
       message: 'Haha that\'s terrifying 😂',
       timestamp: '14:55',
       isSent: true,
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '11',
@@ -162,7 +118,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '14:56',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '12',
@@ -170,7 +126,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '14:58',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '13',
@@ -178,7 +134,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '15:00',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '14',
@@ -186,14 +142,14 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '15:02',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '15',
       message: '<p>Thanks! Here are the <strong>key points</strong>:</p><ol><li>Launch date: <em>Next Monday</em></li><li>Budget: <code>$50,000</code></li><li>Team size: 5 members</li></ol>',
       timestamp: '15:04',
       isSent: true,
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
     {
       id: '16',
@@ -201,19 +157,19 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       timestamp: '15:06',
       isSent: false,
       userName: 'Florencio Dorrance',
-      status: 'read' as const,
+      status: 'read' as MessageStatus,
     },
   ]);
 
-  const [isTyping, _setIsTyping] = useState(false);
+  const [isTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showUserProfile, setShowUserProfile] = useState(false);
   const [showGroupInfo, setShowGroupInfo] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [_showSearch, _setShowSearch] = useState(false);
-  const [_searchQuery, _setSearchQuery] = useState('');
-  const [_searchResults, _setSearchResults] = useState<number[]>([]);
-  const [_currentSearchIndex, _setCurrentSearchIndex] = useState(0);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<number[]>([]);
+  const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
 
   // Mock user data
   const mockUsers = {
@@ -262,10 +218,10 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
   };
 
   const chatInfo = {
-    '1': { 
-      name: 'Design Team', 
-      members: 12, 
-      avatar: '', 
+    '1': {
+      name: 'Design Team',
+      members: 12,
+      avatar: '',
       status: 'online' as const,
       isGroup: true,
       description: 'A collaborative space for our design team to share ideas, feedback, and coordinate on projects.',
@@ -285,12 +241,12 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
         { id: '12', name: 'Emily Brown', avatar: '', status: 'away' as const, role: 'member' as const },
       ]
     },
-    '2': { 
-      name: 'Nguyễn Văn An', 
-      members: 0, 
-      avatar: '', 
-      status: 'online' as const, 
-      isGroup: false, 
+    '2': {
+      name: 'Nguyễn Văn An',
+      members: 0,
+      avatar: '',
+      status: 'online' as const,
+      isGroup: false,
       groupMembers: [],
       userData: {
         id: '100',
@@ -307,10 +263,10 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
         timezone: 'ICT (UTC+7)',
       }
     },
-    '3': { 
-      name: 'Marketing Squad', 
-      members: 8, 
-      avatar: '', 
+    '3': {
+      name: 'Marketing Squad',
+      members: 8,
+      avatar: '',
       status: 'online' as const,
       isGroup: true,
       description: 'Marketing team coordination and campaign planning hub.',
@@ -328,11 +284,10 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
     },
   };
 
-  const currentChat: ChatInfo = chatInfo[chatId as keyof typeof chatInfo] || {
+  const currentChat = chatInfo[chatId as keyof typeof chatInfo] || {
     name: 'Design Team',
     members: 12,
-    avatar: '',
-    status: 'online',
+    status: 'online' as const,
     isGroup: true,
     groupMembers: [],
   };
@@ -342,10 +297,9 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       setShowGroupInfo(true);
     } else {
       // For 1-on-1 chat, show user profile
-      setSelectedUser(currentChat.userData || {
+      setSelectedUser((currentChat as any).userData || {
         id: currentChat.name,
         name: currentChat.name,
-        avatar: '',
         status: currentChat.status,
       });
       setShowUserProfile(true);
@@ -363,14 +317,20 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
     setShowUserProfile(true);
   };
 
-  const handleGroupMemberClick = (member: User) => {
+  const handleGroupMemberClick = (member: any) => {
     setSelectedUser(member);
     setShowUserProfile(true);
   };
 
-  // TODO: Implement ban/remove user logic
-  // const handleBanUser = (userId: string, duration: string) => { ... }
-  // const handleRemoveUser = (userId: string) => { ... }
+  const handleBanUser = (userId: string, duration: string) => {
+    console.log(`Banning user ${userId} for ${duration}`);
+    // TODO: Implement ban user logic
+  };
+
+  const handleRemoveUser = (userId: string) => {
+    console.log(`Removing user ${userId} from group`);
+    // TODO: Implement remove user logic
+  };
 
   // Message context menu handlers
   const handleReply = () => {
@@ -413,30 +373,66 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
     // TODO: Implement delete message functionality
   };
 
-  // TODO: Implement search functionality
-  // const handleSearch = (query: string) => { ... }
-  // const goToNextResult = () => { ... }
-  // const goToPrevResult = () => { ... }
-  // const closeSearch = () => { ... }
+  // Search functionality
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (!query.trim()) {
+      setSearchResults([]);
+      setCurrentSearchIndex(0);
+      return;
+    }
+
+    const results: number[] = [];
+    messages.forEach((msg, index) => {
+      // Strip HTML tags for searching
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = msg.message;
+      const textContent = tempDiv.textContent || tempDiv.innerText || '';
+
+      if (textContent.toLowerCase().includes(query.toLowerCase())) {
+        results.push(index);
+      }
+    });
+
+    setSearchResults(results);
+    setCurrentSearchIndex(0);
+  };
+
+  const goToNextResult = () => {
+    if (searchResults.length === 0) return;
+    setCurrentSearchIndex((prev) => (prev + 1) % searchResults.length);
+  };
+
+  const goToPrevResult = () => {
+    if (searchResults.length === 0) return;
+    setCurrentSearchIndex((prev) => (prev - 1 + searchResults.length) % searchResults.length);
+  };
+
+  const closeSearch = () => {
+    setShowSearch(false);
+    setSearchQuery('');
+    setSearchResults([]);
+    setCurrentSearchIndex(0);
+  };
 
   // Group messages by time window (3 minutes)
-  const groupMessagesByTime = (messages: Message[]) => {
-    const grouped: Message[][] = [];
-    let currentGroup: Message[] = [];
+  const groupMessagesByTime = (messages: any[]) => {
+    const grouped: any[][] = [];
+    let currentGroup: any[] = [];
     let lastTimestamp: Date | null = null;
 
-    messages.forEach((msg, _index) => {
+    messages.forEach((msg) => {
       const [hours, minutes] = msg.timestamp.split(':').map(Number);
       const msgTime = new Date();
-      msgTime.setHours(hours || 0, minutes || 0, 0, 0);
+      msgTime.setHours(hours, minutes, 0, 0);
 
       if (lastTimestamp) {
         const diffMinutes = (msgTime.getTime() - lastTimestamp.getTime()) / (1000 * 60);
-        
+
         // New group if: different sender, or more than 3 minutes apart
         if (
           diffMinutes > 3 ||
-          (currentGroup.length > 0 && currentGroup[0]?.isSent !== msg.isSent)
+          (currentGroup.length > 0 && currentGroup[0].isSent !== msg.isSent)
         ) {
           grouped.push([...currentGroup]);
           currentGroup = [msg];
@@ -462,22 +458,21 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
   const handleSendMessage = (message: string, mediaFile?: { file: File; type: 'image' | 'audio' | 'video' }) => {
     if (!message.trim() && !mediaFile) return;
 
-    const newMessage: Message = {
+    const newMessage: any = {
       id: `msg-${Date.now()}`,
       message,
-      timestamp: new Date().toLocaleTimeString('en-US', {
+      timestamp: new Date().toLocaleTimeString('vi-VN', {
         hour: '2-digit',
         minute: '2-digit',
       }),
       isSent: true,
-      avatar: '',
-      status: 'sending',
+      status: 'sending' as MessageStatus,
     };
 
     // Handle media file
     if (mediaFile) {
       const mediaUrl = URL.createObjectURL(mediaFile.file);
-      
+
       if (mediaFile.type === 'image') {
         newMessage.image = mediaUrl;
       } else if (mediaFile.type === 'audio') {
@@ -499,7 +494,7 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
     setTimeout(() => {
       setMessages((prev) =>
         prev.map((msg) =>
-          msg.id === newMessage.id ? { ...msg, status: 'sent' as const } : msg
+          msg.id === newMessage.id ? { ...msg, status: 'sent' as MessageStatus } : msg
         )
       );
     }, 500);
@@ -514,12 +509,87 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
     }
   }, [messages, isTyping]);
 
+  // Scroll to current search result
+  useEffect(() => {
+    if (searchResults.length > 0 && searchResults[currentSearchIndex] !== undefined) {
+      const messageIndex = searchResults[currentSearchIndex];
+      const messageElement = document.getElementById(`message-${messageIndex}`);
+      if (messageElement && scrollRef.current) {
+        messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, [currentSearchIndex, searchResults]);
+
   return (
     <div className="h-full flex flex-col bg-white dark:bg-gray-900">
       {/* Chat Header */}
       <div className="p-3 md:p-4 border-b dark:border-gray-700 flex items-center justify-between bg-white dark:bg-gray-900 sticky top-0 z-10">
+        {/* Search Bar - Desktop */}
+        {showSearch && (
+          <div className="absolute top-full left-0 right-0 bg-white dark:bg-gray-900 border-b dark:border-gray-700 p-3 md:p-4 z-20 animate-in slide-in-from-top-2 fade-in-0 duration-200">
+            <div className="flex items-center gap-2">
+              <div className="flex-1 relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search messages..."
+                  value={searchQuery}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  className="w-full pl-10 pr-10 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
+                  autoFocus
+                />
+                {searchQuery && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-1/2 transform -translate-y-1/2 w-6 h-6"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSearchResults([]);
+                      setCurrentSearchIndex(0);
+                    }}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
+              {searchResults.length > 0 && (
+                <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
+                  <span>{currentSearchIndex + 1} / {searchResults.length}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="w-6 h-6 transition-all duration-200 hover:scale-110 active:scale-95"
+                    onClick={goToPrevResult}
+                    disabled={searchResults.length === 0}
+                  >
+                    <ChevronUp className="w-4 h-4 transition-transform duration-200" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="w-6 h-6 transition-all duration-200 hover:scale-110 active:scale-95"
+                    onClick={goToNextResult}
+                    disabled={searchResults.length === 0}
+                  >
+                    <ChevronDown className="w-4 h-4 transition-transform duration-200" />
+                  </Button>
+                </div>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 transition-all duration-200 hover:scale-110 active:scale-95"
+                onClick={closeSearch}
+              >
+                <X className="w-4 h-4 transition-transform duration-200 hover:rotate-90" />
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
-          <Avatar className="w-10 h-10 shrink-0 cursor-pointer hover:opacity-80 transition-opacity" onClick={handleAvatarClick}>
+          <Avatar className="w-10 h-10 shrink-0 cursor-pointer transition-all duration-200 hover:opacity-80 hover:scale-105 active:scale-95" onClick={handleAvatarClick}>
             <AvatarImage src={currentChat.avatar} />
             <AvatarFallback>{currentChat.name[0]}</AvatarFallback>
           </Avatar>
@@ -527,11 +597,11 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
             <h3 className="truncate dark:text-white">{currentChat.name}</h3>
             <p className="text-xs text-gray-600 dark:text-gray-400">
               {isTyping ? (
-                <span className="text-blue-600 italic">{t('app:chat.typing')}</span>
-              ) : currentChat.members && currentChat.members > 0 ? (
+                <span className="text-blue-600 italic">typing...</span>
+              ) : currentChat.members > 0 ? (
                 `${currentChat.members} members, 8 online`
               ) : (
-                t('app:chat.activeNow')
+                'Active now'
               )}
             </p>
           </div>
@@ -543,41 +613,46 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hidden md:flex shrink-0"
+              className="rounded-full hidden md:flex shrink-0 transition-all duration-200 hover:scale-110 active:scale-95"
               onClick={onSidebarToggle}
             >
-              <PanelLeftClose className={`w-5 h-5 transition-transform ${!showSidebar ? 'rotate-180' : ''}`} />
+              <PanelLeftClose className={`w-5 h-5 transition-transform duration-300 ease-in-out ${!showSidebar ? 'rotate-180' : ''}`} />
             </Button>
           )}
-          
-          <Button variant="ghost" size="icon" className="rounded-full hidden md:flex">
-            <Search className="w-5 h-5" />
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full hidden md:flex transition-all duration-200 hover:scale-110 active:scale-95"
+            onClick={() => setShowSearch(!showSearch)}
+          >
+            <Search className="w-5 h-5 transition-transform duration-200" />
           </Button>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Phone className="w-5 h-5" />
+          <Button variant="ghost" size="icon" className="rounded-full transition-all duration-200 hover:scale-110 active:scale-95">
+            <Phone className="w-5 h-5 transition-transform duration-200 hover:rotate-12" />
           </Button>
-          <Button variant="ghost" size="icon" className="rounded-full hidden md:flex">
-            <Video className="w-5 h-5" />
+          <Button variant="ghost" size="icon" className="rounded-full hidden md:flex transition-all duration-200 hover:scale-110 active:scale-95">
+            <Video className="w-5 h-5 transition-transform duration-200 hover:rotate-12" />
           </Button>
 
           {/* Toggle Directory Button - Desktop */}
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full hidden lg:flex"
+            className="rounded-full hidden lg:flex transition-all duration-200 hover:scale-110 active:scale-95"
             onClick={onInfoToggle}
           >
-            <PanelRightClose className={`w-5 h-5 transition-transform ${!showInfo ? 'rotate-180' : ''}`} />
+            <PanelRightClose className={`w-5 h-5 transition-transform duration-300 ease-in-out ${!showInfo ? 'rotate-180' : ''}`} />
           </Button>
 
           {/* Info Button - Mobile */}
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full lg:hidden"
+            className="rounded-full lg:hidden transition-all duration-200 hover:scale-110 active:scale-95"
             onClick={onInfoToggle}
           >
-            <Info className="w-5 h-5" />
+            <Info className="w-5 h-5 transition-transform duration-200 hover:rotate-12" />
           </Button>
         </div>
       </div>
@@ -588,32 +663,44 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
           {/* Date Separator */}
           <div className="flex items-center justify-center my-4 md:my-6">
             <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-3 py-1 text-xs">
-              {t('app:chat.today')}
+              Today
             </Badge>
           </div>
 
           <div className="space-y-3">
-            {messageGroups.map((group, index) => (
-              <ChatMessage 
-                key={index} 
-                message={group[0]?.message || ''}
-                timestamp={group[0]?.timestamp || ''}
-                isSent={group[0]?.isSent}
-                avatar={group[0]?.avatar}
-                userName={group[0]?.userName}
-                status={group[0]?.status}
-                messages={group} 
-                onAvatarClick={handleMessageAvatarClick}
-                onReply={handleReply}
-                onShare={handleShare}
-                onCopy={handleCopyMessage}
-                onPin={handlePinMessage}
-                onStar={handleStarMessage}
-                onSelectMultiple={handleSelectMultiple}
-                onViewDetails={handleViewDetails}
-                onDelete={handleDeleteMessage}
-              />
-            ))}
+            {messageGroups.map((group, groupIndex) => {
+              const isSearchResult = searchResults.length > 0 &&
+                searchResults.includes(messages.findIndex(msg => msg.id === group[0].id));
+              const isCurrentSearchResult = searchResults.length > 0 &&
+                messages.findIndex(msg => msg.id === group[0].id) === searchResults[currentSearchIndex];
+
+              return (
+                <div
+                  key={groupIndex}
+                  id={`message-${messages.findIndex(msg => msg.id === group[0].id)}`}
+                  className={`relative ${isCurrentSearchResult ? 'ring-2 ring-blue-500 rounded-lg p-2 -m-2' : ''}`}
+                >
+                  {isSearchResult && (
+                    <div className="absolute -top-2 left-4 bg-blue-500 text-white text-xs px-2 py-1 rounded-full z-10">
+                      Match {Math.max(0, searchResults.indexOf(messages.findIndex(msg => msg.id === group[0].id)) + 1)}
+                    </div>
+                  )}
+                  <ChatMessage
+                    {...group[0]}
+                    messages={group}
+                    onAvatarClick={handleMessageAvatarClick}
+                    onReply={handleReply}
+                    onShare={handleShare}
+                    onCopy={handleCopyMessage}
+                    onPin={handlePinMessage}
+                    onStar={handleStarMessage}
+                    onSelectMultiple={handleSelectMultiple}
+                    onViewDetails={handleViewDetails}
+                    onDelete={handleDeleteMessage}
+                  />
+                </div>
+              );
+            })}
           </div>
 
           {isTyping && (
@@ -629,15 +716,15 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
                   style={{ animationDelay: '0.2s' }}
                 />
               </div>
-              <span>Sarah {t('app:chat.typing')}</span>
+              <span>Sarah đang nhập...</span>
             </div>
           )}
         </div>
       </div>
 
       {/* Message Input */}
-      <ChatInput 
-        onSend={handleSendMessage} 
+      <ChatInput
+        onSend={handleSendMessage}
         placeholder={`Message ${currentChat.name}`}
         variant="light"
         recipientName={currentChat.name}
@@ -646,18 +733,15 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
       />
 
       {/* User Profile Modal */}
-      {selectedUser && (
-        <UserProfileModal
-          isOpen={showUserProfile}
-          onClose={() => setShowUserProfile(false)}
-          user={{
-            ...selectedUser,
-            username: selectedUser.username || selectedUser.name,
-            joinDate: new Date(),
-            status: selectedUser.status as 'online' | 'offline' | 'away' | 'busy',
-          }}
-        />
-      )}
+      <UserProfileModal
+        open={showUserProfile}
+        onOpenChange={setShowUserProfile}
+        user={selectedUser}
+        isGroup={currentChat.isGroup}
+        currentUserRole="owner"
+        onBanUser={handleBanUser}
+        onRemoveUser={handleRemoveUser}
+      />
 
       {/* Group Info Modal */}
       <GroupInfoModal
@@ -667,12 +751,12 @@ export function ChatArea({ chatId, onInfoToggle, showInfo, onSidebarToggle, show
           id: currentChat.isGroup ? chatId : '',
           name: currentChat.name,
           avatar: currentChat.avatar,
-          description: currentChat.description,
-          memberCount: currentChat.members || 0,
+          description: (currentChat as any).description || '',
+          memberCount: currentChat.members,
           members: currentChat.groupMembers || [],
-          createdDate: currentChat.createdDate,
+          createdDate: (currentChat as any).createdDate || '',
         }}
-        onMemberClick={(member) => handleGroupMemberClick(member as User)}
+        onMemberClick={handleGroupMemberClick}
       />
     </div>
   );

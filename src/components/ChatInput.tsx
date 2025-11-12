@@ -34,7 +34,6 @@ import { MediaPreview } from "./MediaPreview";
 import { RichTextEditor } from "./RichTextEditor";
 import { EmojiPicker } from "./EmojiPicker";
 import { MentionList } from "./MentionList";
-import { useTranslation } from 'react-i18next';
 
 interface ChatInputProps {
   onSend?: (
@@ -58,13 +57,12 @@ interface ChatInputProps {
 
 export function ChatInput({
   onSend,
-  placeholder,
+  placeholder = "Type your message...",
   variant = "light",
-  recipientName: _recipientName,
+  recipientName = "Channel",
   isGroup = false,
   groupMembers = [],
 }: ChatInputProps) {
-  const { t } = useTranslation();
   const [message, setMessage] = useState("");
   const [richTextContent, setRichTextContent] = useState("");
   const [isRichTextMode, setIsRichTextMode] = useState(false);
@@ -334,7 +332,7 @@ export function ChatInput({
                 <DropdownMenuTrigger asChild>
                   <button
                     className={`h-8 w-8 ${hoverBg} rounded-md ${iconColor} inline-flex items-center justify-center transition-colors`}
-                    title={t('app:chat.attachFile')}
+                    title="Attach file"
                   >
                     <Paperclip className="w-4 h-4 md:w-[18px] md:h-[18px]" />
                   </button>
@@ -349,7 +347,7 @@ export function ChatInput({
                     }
                   >
                     <Image className="w-4 h-4 mr-2" />
-                    {t('app:chat.uploadImage')}
+                    Upload Image
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() =>
@@ -357,7 +355,7 @@ export function ChatInput({
                     }
                   >
                     <Music className="w-4 h-4 mr-2" />
-                    {t('app:chat.uploadAudio')}
+                    Upload Audio
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() =>
@@ -365,7 +363,7 @@ export function ChatInput({
                     }
                   >
                     <Video className="w-4 h-4 mr-2" />
-                    {t('app:chat.uploadVideo')}
+                    Upload Video
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -374,7 +372,7 @@ export function ChatInput({
                     }
                   >
                     <File className="w-4 h-4 mr-2" />
-                    {t('app:chat.uploadFile')}
+                    Upload File
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -397,7 +395,7 @@ export function ChatInput({
               </TooltipTrigger>
               <TooltipContent side="top">
                 <p>
-                  {t('app:chat.richTextEditor')} (
+                  Rich Text Editor (
                   {isMac ? "⌘⇧E" : "Ctrl+Shift+E"})
                 </p>
               </TooltipContent>
@@ -416,7 +414,7 @@ export function ChatInput({
               <PopoverTrigger asChild>
                 <button
                   className={`h-8 w-8 ${hoverBg} rounded-md ${iconColor} inline-flex items-center justify-center transition-colors`}
-                  title={t('app:chat.emojiStickers')}
+                  title="Emoji & Stickers"
                 >
                   <Smile className="w-4 h-4 md:w-[18px] md:h-[18px]" />
                 </button>
@@ -466,9 +464,9 @@ export function ChatInput({
           {/* Mention List */}
           {showMentions && isGroup && (
             <MentionList
-              search={mentionSearch}
+              members={groupMembers}
               onSelect={handleMentionSelect}
-              groupMembers={groupMembers}
+              searchQuery={mentionSearch}
             />
           )}
 

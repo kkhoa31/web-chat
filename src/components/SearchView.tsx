@@ -25,7 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
-import { useTranslation } from 'react-i18next';
 
 interface SearchResult {
   id: string;
@@ -34,11 +33,10 @@ interface SearchResult {
   subtitle?: string;
   content?: string;
   timestamp: string;
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, any>;
 }
 
 export function SearchView() {
-  const { t: _t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -149,7 +147,7 @@ export function SearchView() {
       setIsSearching(false);
       return undefined;
     }
-  }, [searchQuery, selectedFilter, allResults]);
+  }, [searchQuery, selectedFilter]);
 
   const getFilteredCount = (type: string) => {
     if (type === 'all') return allResults.length;
@@ -163,7 +161,7 @@ export function SearchView() {
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
               <Avatar className="w-10 h-10 shrink-0 ring-2 ring-transparent group-hover:ring-blue-100 transition-all">
-                <AvatarImage src={result.metadata?.['avatar'] as string} />
+                <AvatarImage src={result.metadata?.['avatar']} />
                 <AvatarFallback className="bg-linear-to-br from-blue-500 to-purple-500 text-white">
                   {result.title.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
@@ -195,7 +193,7 @@ export function SearchView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <Avatar className="w-12 h-12 ring-2 ring-transparent group-hover:ring-blue-100 transition-all">
-                <AvatarImage src={result.metadata?.['avatar'] as string} />
+                <AvatarImage src={result.metadata?.['avatar']} />
                 <AvatarFallback className="bg-linear-to-br from-green-500 to-teal-500 text-white">
                   {result.title.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
@@ -207,11 +205,11 @@ export function SearchView() {
                 </div>
                 <p className="text-xs text-gray-600 mb-1">{result.subtitle}</p>
                 <div className="flex items-center gap-2">
-                  <Badge
-                    variant="secondary"
+                  <Badge 
+                    variant="secondary" 
                     className={`text-xs h-5 ${
-                      result.metadata?.['status'] === 'online'
-                        ? 'bg-green-50 text-green-700 border-green-200'
+                      result.metadata?.['status'] === 'online' 
+                        ? 'bg-green-50 text-green-700 border-green-200' 
                         : 'bg-gray-50 text-gray-600'
                     }`}
                   >
@@ -234,7 +232,7 @@ export function SearchView() {
         <Card className="hover:shadow-md hover:border-blue-200 transition-all cursor-pointer group bg-white/70 dark:bg-gray-900/70 backdrop-blur-3xl border-gray-200/50 dark:border-gray-700/50">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${(result.metadata?.['color'] as string) || 'bg-blue-100'} group-hover:scale-110 transition-transform`}>
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${result.metadata?.['color']} group-hover:scale-110 transition-transform`}>
                 <FileText className="w-6 h-6" />
               </div>
               <div className="flex-1 min-w-0">
@@ -245,7 +243,7 @@ export function SearchView() {
                 <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 mb-2">
                   <span>{result.content}</span>
                   <span>•</span>
-                  <span>{result.metadata?.['size'] as string}</span>
+                  <span>{result.metadata?.['size']}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="text-xs h-5">

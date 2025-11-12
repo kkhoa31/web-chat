@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -16,16 +16,24 @@ import {
   Bell,
   Lock,
   Palette,
+  Globe,
+  HelpCircle,
   LogOut,
   Moon,
   Sun,
+  Volume2,
+  Monitor,
+  Smartphone,
   Shield,
+  Eye,
+  MessageSquare,
   Download,
   Trash2,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useTheme } from '../lib/contexts/ThemeContext';
-import { useTranslation } from 'react-i18next';
+import { useLanguage, Language } from '../lib/contexts/LanguageContext';
+import { useTranslation } from '../lib/translations';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -39,13 +47,14 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
   const [onlineStatus, setOnlineStatus] = useState(true);
   
   const { theme, setTheme } = useTheme();
-  const { t, i18n } = useTranslation("auth");
+  const { language, setLanguage } = useLanguage();
+  const t = useTranslation(language);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto p-0">
         <DialogHeader className="p-6 pb-4">
-          <DialogTitle className="text-2xl">{t("settings", "settings")}</DialogTitle>
+          <DialogTitle className="text-2xl">{t.settings}</DialogTitle>
           <DialogDescription>
             Manage your account settings and preferences
           </DialogDescription>
@@ -317,7 +326,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
           {/* Appearance Tab */}
           <TabsContent value="appearance" className="px-6 pb-6 space-y-6 mt-6">
             <div className="space-y-4">
-              <h3 className="font-medium">{t("theme", "theme")}</h3>
+              <h3 className="font-medium">{t.theme}</h3>
               <div className="grid grid-cols-2 gap-4">
                 <button 
                   onClick={() => setTheme('light')}
@@ -328,7 +337,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
                   }`}
                 >
                   <Sun className="w-6 h-6" />
-                  <span className="text-sm">{t("light", "light")}</span>
+                  <span className="text-sm">{t.light}</span>
                 </button>
                 <button 
                   onClick={() => setTheme('dark')}
@@ -339,7 +348,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
                   }`}
                 >
                   <Moon className="w-6 h-6" />
-                  <span className="text-sm">{t("dark", "dark")}</span>
+                  <span className="text-sm">{t.dark}</span>
                 </button>
               </div>
             </div>
@@ -347,17 +356,16 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
             <Separator />
 
             <div className="space-y-3">
-              <h3 className="font-medium">{t("languageSettings", "Language Settings")}</h3>
+              <h3 className="font-medium">{t.languageSettings}</h3>
               <div>
-                <Label>{t("language", "Language")}</Label>
+                <Label>{t.language}</Label>
                 <select 
                   className="w-full mt-1.5 px-3 py-2 border rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-white" 
-                  value={i18n.language}
-                  onChange={(e) => i18n.changeLanguage(e.target.value)}
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as Language)}
                 >
-                  <option value="en">{t("english", "English")}</option>
-                  <option value="zh-CN">{t("chinese", "Chinese")}</option>
-                  <option value="zh-TW">{t("taiwanese", "Taiwanese")}</option>
+                  <option value="en">{t.english}</option>
+                  <option value="zh">{t.chinese}</option>
                 </select>
               </div>
               <div>
@@ -373,10 +381,10 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 
         <div className="sticky bottom-0 bg-white dark:bg-gray-900 border-t dark:border-gray-700 p-4 flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("cancel", "cancel")}
+            {t.cancel}
           </Button>
           <Button onClick={() => onOpenChange(false)}>
-            {t("save", "save")}
+            {t.save}
           </Button>
         </div>
       </DialogContent>

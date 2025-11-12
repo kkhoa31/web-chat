@@ -1,6 +1,8 @@
+import React from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
   DialogTitle,
   DialogDescription,
 } from './ui/dialog';
@@ -73,7 +75,7 @@ export function GroupInfoModal({ open, onOpenChange, group, onMemberClick }: Gro
         </VisuallyHidden>
         
         {/* Cover Image */}
-        <div className="h-24 bg-linear-to-r from-purple-500 to-pink-600" />
+        <div className="h-24 bg-gradient-to-r from-purple-500 to-pink-600" />
         
         <ScrollArea className="max-h-[calc(90vh-96px)]">
           <div className="px-6 pb-6">

@@ -22,9 +22,10 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+// import illustrationImage from "~/assets/f5a349e777e13bfb702e5aa66b4164e9dc33e9a5.png";
 import { motion, AnimatePresence } from "motion/react";
-import illustrationImage from "~/assets/f5a349e777e13bfb702e5aa66b4164e9dc33e9a5.png";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "../lib/contexts/LanguageContext";
+import { useTranslation } from "../lib/translations";
 import { ThemeLanguageSwitcher } from "./ThemeLanguageSwitcher";
 
 interface LoginViewProps {
@@ -107,10 +108,10 @@ export function LoginView({
   const [qrKey, setQrKey] = useState(0);
   const [activeTab, setActiveTab] = useState("phone");
   const [isLoading, setIsLoading] = useState(false);
-  const [isTabSwitching, setIsTabSwitching] = useState(false);
+  const [isTabLoading, setIsTabLoading] = useState(false);
   
-  const { t } = useTranslation("auth");
-  
+  const { language } = useLanguage();
+  const t = useTranslation(language);
 
   const handlePhoneLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,13 +129,16 @@ export function LoginView({
     setQrKey((prev) => prev + 1);
   };
 
-  const handleTabChange = (value: string) => {
-    setIsTabSwitching(true);
-    // Simulate loading delay when switching tabs
-    setTimeout(() => {
-      setActiveTab(value);
-      setIsTabSwitching(false);
-    }, 300);
+  const handleTabChange = async (newTab: string) => {
+    if (newTab === activeTab) return;
+    
+    setIsTabLoading(true);
+    
+    // Simulate loading delay for smooth transition
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    setActiveTab(newTab);
+    setIsTabLoading(false);
   };
 
   return (
@@ -173,10 +177,10 @@ export function LoginView({
               {/* Loading Text */}
               <div className="text-center">
                 <h3 className="text-xl mb-2 dark:text-white">
-                  {t("loggingIn", "Logging in") || "Logging you in..."}
+                  {t.loggingIn || "Logging you in..."}
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {t("pleaseWait", "Please wait") || "Please wait a moment"}
+                  {t.pleaseWait || "Please wait a moment"}
                 </p>
               </div>
 
@@ -343,11 +347,11 @@ export function LoginView({
                 />
               </div>
               <h1 className="text-3xl text-gray-900 dark:text-white">
-                {t("appName", "QGIM")}
+                {t.appName}
               </h1>
             </div>
             <p className="text-gray-600 dark:text-gray-400">
-              {t("realTimeCommunication", "Real-time Communication")}
+              {t.realTimeCommunication}
             </p>
           </div>
 
@@ -356,11 +360,10 @@ export function LoginView({
             {/* Background Image Layer - Behind Card */}
             <div className="absolute inset-0 -inset-x-8 -inset-y-8 flex items-center justify-center pointer-events-none">
               <div className="w-full max-w-xl aspect-square opacity-15 dark:opacity-10">
-                <img
-                  src={illustrationImage}
-                  alt="Chat Network Illustration"
-                  className="w-full h-full object-contain"
-                />
+                {/* Placeholder for illustration image */}
+                <div className="w-full h-full bg-linear-to-br from-blue-200/30 to-cyan-200/30 dark:from-blue-800/20 dark:to-cyan-800/20 rounded-3xl flex items-center justify-center">
+                  <MessageCircle className="w-32 h-32 text-blue-400/50 dark:text-blue-600/30" />
+                </div>
               </div>
             </div>
 
@@ -370,10 +373,10 @@ export function LoginView({
                 <CardHeader className="space-y-4 pb-4 pt-8 px-8">
                   <div className="flex flex-col items-center text-center">
                     <h2 className="text-3xl text-gray-900 dark:text-white">
-                      {t("welcomeBack", "Welcome Back")}
+                      {t.welcomeBack}
                     </h2>
                     <p className="text-gray-600 dark:text-gray-400 mt-2">
-                      {t("signInToContinue", "Sign in to continue")}
+                      {t.signInToContinue}
                     </p>
                   </div>
                 </CardHeader>
@@ -387,39 +390,62 @@ export function LoginView({
                     <TabsList className="grid w-full grid-cols-2 mb-6 bg-gray-100 dark:bg-gray-800/50 p-1 rounded-xl h-12">
                       <TabsTrigger
                         value="phone"
-                        className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all duration-200"
+                        disabled={isTabLoading}
+                        className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed relative"
                       >
-                        {t("phoneLogin", "Phone Login")}
+                        <span className={isTabLoading && activeTab !== "phone" ? "opacity-50" : ""}>
+                          {t.phoneLogin}
+                        </span>
+                        {isTabLoading && activeTab === "phone" && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin opacity-70"></div>
+                          </div>
+                        )}
                       </TabsTrigger>
                       <TabsTrigger
                         value="qrcode"
-                        className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all duration-200"
+                        disabled={isTabLoading}
+                        className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed relative"
                       >
-                        {t("qrCode", "QR Code")}
+                        <span className={isTabLoading && activeTab !== "qrcode" ? "opacity-50" : ""}>
+                          {t.qrCode}
+                        </span>
+                        {isTabLoading && activeTab === "qrcode" && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin opacity-70"></div>
+                          </div>
+                        )}
                       </TabsTrigger>
                     </TabsList>
 
                     <div className="relative">
-                      {/* Tab Switching Loader */}
+                      {/* Tab Loading Overlay */}
                       <AnimatePresence>
-                        {isTabSwitching && (
+                        {isTabLoading && (
                           <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="absolute inset-0 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm z-20 flex items-center justify-center rounded-xl min-h-[300px]"
+                            transition={{ duration: 0.2 }}
+                            className="absolute inset-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl"
                           >
                             <motion.div
-                              animate={{ rotate: 360 }}
-                              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                              className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full"
-                            />
+                              initial={{ scale: 0.8, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ delay: 0.1 }}
+                              className="flex flex-col items-center gap-3"
+                            >
+                              <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                              <span className="text-sm text-gray-600 dark:text-gray-400">
+                                {t.loading || "Loading..."}
+                              </span>
+                            </motion.div>
                           </motion.div>
                         )}
                       </AnimatePresence>
 
                       <AnimatePresence mode="wait">
-                        {activeTab === "phone" && (
+                        {activeTab === "phone" && !isTabLoading && (
                           <motion.div
                             key="phone"
                             initial={{ opacity: 0, x: -20 }}
@@ -443,7 +469,7 @@ export function LoginView({
                                     htmlFor="phone"
                                     className="text-gray-700 dark:text-gray-300"
                                   >
-                                    {t("phoneNumber", "Phone Number")}
+                                    {t.phoneNumber}
                                   </Label>
                                   <div className="flex gap-2">
                                     <Select
@@ -478,7 +504,7 @@ export function LoginView({
                                     <Input
                                       id="phone"
                                       type="tel"
-                                      placeholder={t("enterPhoneNumber", "Enter phone number")}
+                                      placeholder={t.enterPhoneNumber}
                                       value={phoneNumber}
                                       onChange={(e) =>
                                         setPhoneNumber(
@@ -496,7 +522,7 @@ export function LoginView({
                                     htmlFor="password"
                                     className="text-gray-700 dark:text-gray-300"
                                   >
-                                    {t("password", "Password")}
+                                    {t.password}
                                   </Label>
                                   <div className="relative">
                                     <Input
@@ -506,7 +532,7 @@ export function LoginView({
                                           ? "text"
                                           : "password"
                                       }
-                                      placeholder={t("enterPassword", "Enter password")}
+                                      placeholder={t.enterPassword}
                                       value={password}
                                       onChange={(e) =>
                                         setPassword(
@@ -537,16 +563,16 @@ export function LoginView({
                                 <Button
                                   type="submit"
                                   disabled={isLoading}
-                                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 rounded-xl shadow-lg shadow-blue-600/30 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 rounded-xl shadow-lg shadow-blue-600/30 hover:shadow-xl hover:shadow-blue-600/40 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                  {isLoading ? t("loggingIn", "Logging in") || "Logging in..." : t("login", "Login")}
+                                  {isLoading ? t.loggingIn || "Logging in..." : t.login}
                                 </Button>
                               </form>
                             </TabsContent>
                           </motion.div>
                         )}
 
-                        {activeTab === "qrcode" && (
+                        {activeTab === "qrcode" && !isTabLoading && (
                           <motion.div
                             key="qrcode"
                             initial={{ opacity: 0, x: 20 }}
@@ -581,7 +607,7 @@ export function LoginView({
 
                                 <div className="bg-blue-50/80 dark:bg-blue-950/30 rounded-xl p-5 text-center border border-blue-100 dark:border-blue-900/30">
                                   <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                                    {t("scanQRCode", "Scan QR Code")}
+                                    {t.scanQRCode}
                                   </p>
                                 </div>
                               </div>
@@ -600,7 +626,7 @@ export function LoginView({
                         onClick={onBackToInviteCode}
                         className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                       >
-                        {t("backToInviteCode", "Back to Invite Code")}
+                        {t.backToInviteCode}
                       </button>
                     </div>
                   )}

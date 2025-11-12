@@ -5,6 +5,7 @@ interface User {
   id: string
   email: string
   name: string
+  avatar?: string
 }
 
 interface AuthState {
@@ -15,6 +16,7 @@ interface AuthState {
   // Actions
   setAuth: (user: User, token: string) => void
   clearAuth: () => void
+  logout: () => void
   updateUser: (user: Partial<User>) => void
 }
 
@@ -33,6 +35,13 @@ export const useAuthStore = create<AuthState>()(
         }),
 
       clearAuth: () =>
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+        }),
+
+      logout: () =>
         set({
           user: null,
           token: null,

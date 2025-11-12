@@ -1,7 +1,7 @@
 import React from 'react';
-import { X, Music, Video } from 'lucide-react';
+import { X, Image as ImageIcon, Music, Video } from 'lucide-react';
 import { Button } from './ui/button';
-import { ImageWithFallback } from './ImageWithFallback';
+import { ImageWithFallback } from './figma/ImageWithFallback';
 
 interface MediaPreviewProps {
   file: File;
@@ -19,7 +19,6 @@ export function MediaPreview({ file, type, onRemove }: MediaPreviewProps) {
 
       return () => URL.revokeObjectURL(objectUrl);
     }
-    return undefined;
   }, [file]);
 
   return (

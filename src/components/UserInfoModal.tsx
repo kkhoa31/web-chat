@@ -1,8 +1,10 @@
-import { useTranslation } from 'react-i18next';
+import React from 'react';
 import { Dialog, DialogContent, DialogHeader } from './ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Button } from './ui/button';
 import { X, Pencil, AlertTriangle, Ban, AlertCircle } from 'lucide-react';
+import { useLanguage } from '../lib/contexts/LanguageContext';
+import { useTranslation } from '../lib/translations';
 
 interface UserInfoModalProps {
   open: boolean;
@@ -29,8 +31,8 @@ export function UserInfoModal({
   onAccept,
   onDecline 
 }: UserInfoModalProps) {
-  
-  const { t } = useTranslation("auth");
+  const { language } = useLanguage();
+  const t = useTranslation(language);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -38,7 +40,7 @@ export function UserInfoModal({
         {/* Header */}
         <DialogHeader className="px-6 py-4 border-b border-gray-700 flex flex-row items-center justify-between">
           <h2 className="text-white m-0">
-            {t("accountInformation", "Account Information")}
+            {language === 'en' ? 'Account Information' : language === 'zh' ? '账户信息' : 'Thông tin tài khoản'}
           </h2>
           <Button
             variant="ghost"
@@ -51,7 +53,7 @@ export function UserInfoModal({
         </DialogHeader>
 
         {/* Banner Image */}
-        <div className="relative h-48 bg-linear-to-br from-gray-700 to-gray-800">
+        <div className="relative h-48bg-linear-to-br from-gray-700 to-gray-800">
           {user.banner ? (
             <img 
               src={user.banner} 
@@ -100,7 +102,11 @@ export function UserInfoModal({
           <div className="bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-3 mb-4 flex items-start gap-2">
             <AlertTriangle className="w-5 h-5 text-yellow-500 shrink-0 mt-0.5" />
             <p className="text-yellow-200 text-sm m-0">
-              {t("strangerWarning", "Be careful when connecting with strangers")}
+              {language === 'en' 
+                ? 'Be careful when connecting with strangers' 
+                : language === 'zh' 
+                ? '与陌生人联系时要小心' 
+                : 'Cẩn trọng khi kết bạn với người lạ'}
             </p>
           </div>
 
@@ -112,13 +118,13 @@ export function UserInfoModal({
                 className="flex-1 bg-gray-800 border-gray-700 text-white hover:bg-gray-700"
                 onClick={onDecline}
               >
-                {t("decline", "decline")}
+                {t.decline}
               </Button>
               <Button
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-0"
                 onClick={onAccept}
               >
-                {t("accept", "accept")}
+                {t.accept}
               </Button>
             </div>
           )}
@@ -126,19 +132,23 @@ export function UserInfoModal({
           {/* Friend Request Source Info */}
           <div className="mb-6">
             <h4 className="text-gray-400 text-sm mb-3">
-              {t("friendRequestFrom", "Friend request from phone number")}
+              {language === 'en' 
+                ? 'Friend request from phone number' 
+                : language === 'zh' 
+                ? '来自电话号码的好友请求' 
+                : 'Gửi lời mời kết bạn từ số điện thoại'}
             </h4>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-400">
-                  {t("name", "Name")}
+                  {language === 'en' ? 'Name' : language === 'zh' ? '姓名' : 'Tên Zalo'}
                 </span>
                 <span className="text-white">{user.name}</span>
               </div>
               {user.joinDate && (
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-400">
-                    {t("joined", "Joined")}
+                    {language === 'en' ? 'Joined' : language === 'zh' ? '加入日期' : 'Tham gia Zalo'}
                   </span>
                   <span className="text-white">{user.joinDate}</span>
                 </div>
@@ -150,7 +160,7 @@ export function UserInfoModal({
           {user.photos && user.photos.length > 0 && (
             <div className="mb-6">
               <h4 className="text-gray-400 text-sm mb-3">
-                {t("photos", "Photos")}
+                {language === 'en' ? 'Photos' : language === 'zh' ? '照片' : 'Hình ảnh'}
               </h4>
               <div className="grid grid-cols-3 gap-2">
                 {user.photos.slice(0, 6).map((photo, index) => (
@@ -174,13 +184,21 @@ export function UserInfoModal({
             <button className="w-full flex items-center gap-3 py-3 text-gray-300 hover:text-white transition-colors">
               <Ban className="w-5 h-5" />
               <span className="text-sm">
-                {t("blockMessagesAndCalls", "Block messages and calls")}
+                {language === 'en' 
+                  ? 'Block messages and calls' 
+                  : language === 'zh' 
+                  ? '屏蔽消息和通话' 
+                  : 'Chặn tin nhắn và cuộc gọi'}
               </span>
             </button>
             <button className="w-full flex items-center gap-3 py-3 text-gray-300 hover:text-white transition-colors">
               <AlertCircle className="w-5 h-5" />
               <span className="text-sm">
-                {t("report", "Report")}
+                {language === 'en' 
+                  ? 'Report' 
+                  : language === 'zh' 
+                  ? '举报' 
+                  : 'Báo xấu'}
               </span>
             </button>
           </div>

@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Button } from './ui/button';
 import { Switch } from './ui/switch';
 import { Badge } from './ui/badge';
-import { 
-  Bell, 
-  Pin, 
-  Users, 
-  Clock, 
+import {
+  Bell,
+  Pin,
+  Users,
+  Clock,
   Pencil,
   Link as LinkIcon,
   FileText,
@@ -27,15 +27,16 @@ import {
   UserMinus,
   Mail,
 } from 'lucide-react';
+import { useLanguage } from '../lib/contexts/LanguageContext';
+import { useTranslation } from '../lib/translations';
 import { UserStatus } from './UserStatus';
-import { useTranslation } from 'react-i18next';
-import { mockContacts, mockSharedMedia } from '~/lib/mockData';
+import { mockContacts, mockSharedMedia } from '../lib/mockData';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "~/components/ui/accordion";
+} from "./ui/accordion";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,8 +52,8 @@ interface DirectoryPanelProps {
 }
 
 export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
-  
-  const { t } = useTranslation("auth");
+  const { language } = useLanguage();
+  const t = useTranslation(language);
   const [hideChat, setHideChat] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isPinned, setIsPinned] = useState(true);
@@ -168,7 +169,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
     <div className="h-full flex flex-col bg-white dark:bg-gray-900 border-l dark:border-gray-700">
       {/* Header - Fixed */}
       <div className="shrink-0 p-4 md:p-6 border-b dark:border-gray-700">
-        <h2 className="text-center dark:text-white">{t("chatInfo", "chatInfo")}</h2>
+        <h2 className="text-center dark:text-white">{t.chatInfo}</h2>
       </div>
 
       {/* Scrollable Content */}
@@ -206,7 +207,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       )}
                     </div>
                     <span className="text-xs text-center dark:text-gray-400 max-w-[70px] leading-tight">
-                      {t("muteNotifications", "muteNotifications")}
+                      {t.muteNotifications}
                     </span>
                   </button>
 
@@ -218,7 +219,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       <Pin className={`w-5 h-5 ${isPinned ? 'text-white' : 'dark:text-gray-400'}`} />
                     </div>
                     <span className="text-xs text-center dark:text-gray-400 max-w-[70px] leading-tight">
-                      {isPinned ? t("unpinChat", "unpinChat") : 'Ghim'}
+                      {isPinned ? t.unpinChat : 'Ghim'}
                     </span>
                   </button>
 
@@ -227,7 +228,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       <UserPlus className="w-5 h-5 dark:text-gray-400" />
                     </div>
                     <span className="text-xs text-center dark:text-gray-400 max-w-[70px] leading-tight">
-                      {t("addMember", "addMember") || 'Add Member'}
+                      {t.addMember || 'Add Member'}
                     </span>
                   </button>
                 </div>
@@ -452,7 +453,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       )}
                     </div>
                     <span className="text-xs text-center dark:text-gray-400 max-w-[70px] leading-tight">
-                      {t("muteNotifications", "muteNotifications")}
+                      {t.muteNotifications}
                     </span>
                   </button>
 
@@ -464,7 +465,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       <Pin className={`w-5 h-5 ${isPinned ? 'text-white' : 'dark:text-gray-400'}`} />
                     </div>
                     <span className="text-xs text-center dark:text-gray-400 max-w-[70px] leading-tight">
-                      {isPinned ? t("unpinChat", "unpinChat") : 'Ghim'}
+                      {isPinned ? t.unpinChat : 'Ghim'}
                     </span>
                   </button>
 
@@ -473,7 +474,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       <UserPlus className="w-5 h-5 dark:text-gray-400" />
                     </div>
                     <span className="text-xs text-center dark:text-gray-400 max-w-[70px] leading-tight">
-                      {t("createGroup", "createGroup")}
+                      {t.createGroup}
                     </span>
                   </button>
                 </div>
@@ -486,7 +487,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
             <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
               <Clock className="w-5 h-5 dark:text-gray-400" />
             </div>
-            <span className="dark:text-white flex-1 text-left">{t("scheduledMessages", "scheduledMessages")}</span>
+            <span className="dark:text-white flex-1 text-left">{t.scheduledMessages}</span>
             <Badge variant="secondary" className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
               3
             </Badge>
@@ -498,15 +499,15 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
             <AccordionItem value="photos" className="border dark:border-gray-700 rounded-lg overflow-hidden">
               <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-gray-50 dark:hover:bg-gray-800">
                 <div className="flex items-center justify-between w-full pr-4">
-                  <span className="dark:text-white">{t("photosVideos", "photosVideos")}</span>
+                  <span className="dark:text-white">{t.photosVideos}</span>
                   <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-                    {sharedData.images.length}
+                    {sharedData.photos.length}
                   </Badge>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
                 <div className="grid grid-cols-3 gap-2 mb-3">
-                  {sharedData.images.slice(0, 9).map((photo, index) => (
+                  {sharedData.photos.slice(0, 9).map((photo, index) => (
                     <div
                       key={index}
                       className="aspect-square rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 cursor-pointer hover:opacity-80 transition-opacity"
@@ -519,12 +520,12 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                     </div>
                   ))}
                 </div>
-                {sharedData.images.length > 0 && (
+                {sharedData.photos.length > 0 && (
                   <Button
                     variant="ghost"
                     className="w-full dark:text-blue-400 dark:hover:bg-gray-800 text-blue-600"
                   >
-                    {t("viewAll", "viewAll")} ({sharedData.images.length})
+                    {t.viewAll} ({sharedData.photos.length})
                   </Button>
                 )}
               </AccordionContent>
@@ -569,7 +570,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                     variant="ghost"
                     className="w-full dark:text-blue-400 dark:hover:bg-gray-800 text-blue-600"
                   >
-                    {t("viewAll", "viewAll")} ({sharedData.files.length})
+                    {t.viewAll} ({sharedData.files.length})
                   </Button>
                 )}
               </AccordionContent>
@@ -579,7 +580,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
             <AccordionItem value="links" className="border dark:border-gray-700 rounded-lg overflow-hidden">
               <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-gray-50 dark:hover:bg-gray-800">
                 <div className="flex items-center justify-between w-full pr-4">
-                  <span className="dark:text-white">{t("links", "links")}</span>
+                  <span className="dark:text-white">{t.links}</span>
                   <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
                     {sharedData.links.length}
                   </Badge>
@@ -610,7 +611,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                     variant="ghost"
                     className="w-full dark:text-blue-400 dark:hover:bg-gray-800 text-blue-600"
                   >
-                    {t("viewAll", "viewAll")} ({sharedData.links.length})
+                    {t.viewAll} ({sharedData.links.length})
                   </Button>
                 )}
               </AccordionContent>
@@ -619,7 +620,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
             {/* Security Settings */}
             <AccordionItem value="security" className="border dark:border-gray-700 rounded-lg overflow-hidden">
               <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-gray-50 dark:hover:bg-gray-800">
-                <span className="dark:text-white">{t("securitySettings", "securitySettings")}</span>
+                <span className="dark:text-white">{t.securitySettings}</span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
                 <div className="space-y-3">
@@ -629,8 +630,8 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       <Clock className="w-5 h-5 dark:text-gray-400" />
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm dark:text-white">{t("autoDeleteMessages", "autoDeleteMessages")}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{t("never", "never")}</p>
+                      <p className="text-sm dark:text-white">{t.autoDeleteMessages}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{t.never}</p>
                     </div>
                     <Info className="w-4 h-4 text-gray-400 shrink-0" />
                   </button>
@@ -643,7 +644,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       </svg>
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm dark:text-white">{t("hideChat", "hideChat")}</p>
+                      <p className="text-sm dark:text-white">{t.hideChat}</p>
                     </div>
                     <Switch
                       checked={hideChat}
@@ -657,7 +658,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       <AlertTriangle className="w-5 h-5 text-orange-500" />
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm text-orange-600 dark:text-orange-400">{t("report", "report")}</p>
+                      <p className="text-sm text-orange-600 dark:text-orange-400">{t.report}</p>
                     </div>
                   </button>
 
@@ -667,7 +668,7 @@ export function DirectoryPanel({ chatId = '2', onClose }: DirectoryPanelProps) {
                       <Trash2 className="w-5 h-5 text-red-500" />
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm text-red-600 dark:text-red-400">{t("deleteChatHistory", "deleteChatHistory")}</p>
+                      <p className="text-sm text-red-600 dark:text-red-400">{t.deleteChatHistory}</p>
                     </div>
                   </button>
                 </div>

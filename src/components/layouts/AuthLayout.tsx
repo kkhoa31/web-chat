@@ -1,5 +1,15 @@
-import { Outlet } from 'react-router-dom'
+import React from 'react';
+import { Outlet } from 'react-router-dom';
 
-export default function AuthLayout() {
-  return <Outlet />
+interface AuthLayoutProps {
+  children?: React.ReactNode;
+}
+
+export function AuthLayout({ children }: AuthLayoutProps) {
+  return (
+    <>
+      {/* Main content */}
+      {children || <Outlet />}
+    </>
+  );
 }

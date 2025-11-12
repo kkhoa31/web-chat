@@ -2,16 +2,27 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { lazy, Suspense, type ComponentType } from 'react'
 
 // Layouts
-import MainLayout from '~/components/layouts/MainLayout'
-import AuthLayout from '~/components/layouts/AuthLayout'
+import { MainLayout } from '../components/layouts/MainLayout'
+import { AuthLayout } from '../components/layouts/AuthLayout'
+import { ChatProvider } from '../lib/contexts/ChatContext'
 
 // Route guards
-import ProtectedRoute from '~/components/ProtectedRoute'
-import PublicRoute from '~/components/PublicRoute'
+import ProtectedRoute from '../components/ProtectedRoute'
+import PublicRoute from '../components/PublicRoute'
 
 // Direct imports for critical routes
-import NotFound from '~/components/NotFound'
-import { HomeView } from '~/components/HomeView'
+import NotFound from '../components/NotFound'
+import { HomeView } from '../components/HomeView'
+import { ContactsView } from '../components/ContactsView'
+import { SearchView } from '../components/SearchView'
+
+// Lazy load auth components
+const Login = lazy(() => import('../features/auth/pages/Login'))
+const InviteCode = lazy(() => import('../features/auth/pages/InviteCode'))
+const Register = lazy(() => import('../features/auth/pages/Register'))
+
+// Lazy load main app pages
+const Chat = lazy(() => import('../features/chat/pages/Chat'))
 
 // Loading component
 const LoadingFallback = () => (
@@ -23,20 +34,6 @@ const LoadingFallback = () => (
   </div>
 )
 
-// Lazy load features
-const Login = lazy(() => import('~/features/auth/pages/Login'))
-const InviteCode = lazy(() => import('~/features/auth/pages/InviteCode'))
-const Register = lazy(() => import('~/features/auth/pages/Register'))
-
-// Dashboard features
-const Dashboard = lazy(() => import('~/features/dashboard'))
-const ChatView = lazy(() => import('~/features/chat'))
-const ContactsView = lazy(() => import('~/features/contacts'))
-const FriendsView = lazy(() => import('~/features/friends'))
-const GroupsView = lazy(() => import('~/features/groups'))
-const CalendarView = lazy(() => import('~/features/calendar'))
-const SettingsView = lazy(() => import('~/features/settings'))
-
 // Wrapper
 const LazyComponent = ({ Component }: { Component: ComponentType }) => (
   <Suspense fallback={<LoadingFallback />}>
@@ -44,15 +41,15 @@ const LazyComponent = ({ Component }: { Component: ComponentType }) => (
   </Suspense>
 )
 
+// UI-Kit inspired simple 4-view router
 export const router = createBrowserRouter([
+  // Redirect root to auth for unauthenticated users
   {
     path: '/',
-    element: (
-      <PublicRoute>
-        <HomeView onGetStarted={() => window.location.href = '/auth/invite'} />
-      </PublicRoute>
-    ),
+    element: <Navigate to="/auth/invite" replace />,
   },
+  
+  // Auth routes
   {
     path: '/auth',
     element: (
@@ -79,89 +76,67 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  
+  // Main app - simplified to match ui-kit's 4 views
   {
     path: '/app',
     element: (
       <ProtectedRoute>
-        <MainLayout />
+        <ChatProvider>
+          <MainLayout />
+        </ChatProvider>
       </ProtectedRoute>
     ),
     children: [
       {
         index: true,
-        element: <Navigate to="/app/chat" replace />,
+        element: <Navigate to="/app/home" replace />,
       },
       {
-        path: 'dashboard',
-        element: <LazyComponent Component={Dashboard} />,
+        path: 'home',
+        element: <HomeView onGetStarted={() => {}} />,
+      },
+      {
+        path: 'messages', 
+        element: <LazyComponent Component={Chat} />,
       },
       {
         path: 'chat',
-        element: <LazyComponent Component={ChatView} />,
-        children: [
-          {
-            path: ':chatId',
-            element: <LazyComponent Component={ChatView} />,
-          },
-        ],
+        element: <Navigate to="/app/messages" replace />,
       },
       {
         path: 'contacts',
-        element: <LazyComponent Component={ContactsView} />,
+        element: <ContactsView />,
       },
       {
-        path: 'friends',
-        element: <LazyComponent Component={FriendsView} />,
-        children: [
-          {
-            path: 'requests',
-            element: <LazyComponent Component={FriendsView} />,
-          },
-        ],
-      },
-      {
-        path: 'groups',
-        element: <LazyComponent Component={GroupsView} />,
-      },
-      {
-        path: 'calendar',
-        element: <LazyComponent Component={CalendarView} />,
-      },
-      {
-        path: 'settings',
-        element: <LazyComponent Component={SettingsView} />,
+        path: 'search',
+        element: <SearchView />,
       },
     ],
   },
-  {
-    path: '/dashboard',
-    element: <Navigate to="/app/dashboard" replace />,
-  },
+  
+  // Catch all
   {
     path: '*',
     element: <NotFound />,
   },
 ])
 
+// Simplified routes to match ui-kit pattern
 export const ROUTES = {
   HOME: '/',
   AUTH: {
     BASE: '/auth',
-    INVITE: '/auth/invite',
+    INVITE: '/auth/invite', 
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
   },
   APP: {
     BASE: '/app',
-    DASHBOARD: '/app/dashboard',
-    CHAT: '/app/chat',
-    CHAT_WITH_ID: (id: string) => `/app/chat/${id}`,
-    CONTACTS: '/app/contacts',
-    FRIENDS: '/app/friends',
-    FRIEND_REQUESTS: '/app/friends/requests',
-    GROUPS: '/app/groups',
-    CALENDAR: '/app/calendar',
-    SETTINGS: '/app/settings',
+    HOME: '/app/home',        // ui-kit: home view
+    MESSAGES: '/app/messages', // ui-kit: messages view
+    CONTACTS: '/app/contacts', // ui-kit: contacts view  
+    SEARCH: '/app/search',     // ui-kit: search view
   },
 } as const
 

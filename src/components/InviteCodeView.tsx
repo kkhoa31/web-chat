@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { Card, CardContent, CardHeader } from '~/components/ui/card';
-import { Button } from '~/components/ui/button';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader } from './ui/card';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
 import { MessageCircle, ArrowRight, LogIn } from 'lucide-react';
 import { motion } from 'motion/react';
-import illustrationImage from '~/assets/f5a349e777e13bfb702e5aa66b4164e9dc33e9a5.png';
-import { useTranslation } from 'react-i18next';
-import { ThemeLanguageSwitcher } from '~/components/ThemeLanguageSwitcher';
+import { useLanguage } from '../lib/contexts/LanguageContext';
+import { useTranslation } from '../lib/translations';
+import { ThemeLanguageSwitcher } from './ThemeLanguageSwitcher';
 
 interface InviteCodeViewProps {
   onInviteCodeSubmit: (code: string) => void;
@@ -17,20 +17,21 @@ interface InviteCodeViewProps {
 export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: InviteCodeViewProps) {
   const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState('');
-  const { t } = useTranslation('auth');
+  const { language } = useLanguage();
+  const t = useTranslation(language);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     if (!inviteCode.trim()) {
-      setError(t('pleaseEnterInviteCode', 'Please enter an invite code'));
+      setError('Please enter an invite code');
       return;
     }
 
     // Mock validation - in real app, this would be an API call
     if (inviteCode.length < 6) {
-      setError(t('invalidInviteCode', 'Invalid invite code'));
+      setError('Invalid invite code');
       return;
     }
 
@@ -104,10 +105,10 @@ export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: Invite
               <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-600/30">
                 <MessageCircle className="w-7 h-7 text-white" strokeWidth={2} />
               </div>
-              <h1 className="text-3xl text-gray-900 dark:text-white">{t('appName', 'QGIM')}</h1>
+              <h1 className="text-3xl text-gray-900 dark:text-white">{t.appName}</h1>
             </div>
             <p className="text-gray-600 dark:text-gray-400">
-              {t('realTimeCommunication', 'Real-time communication platform')}
+              {t.realTimeCommunication}
             </p>
           </motion.div>
 
@@ -117,7 +118,7 @@ export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: Invite
             <div className="absolute inset-0 -inset-x-8 -inset-y-8 flex items-center justify-center pointer-events-none">
               <div className="w-full max-w-xl aspect-square opacity-15 dark:opacity-10">
                 <img 
-                  src={illustrationImage} 
+                  src="/placeholder-illustration.png" 
                   alt="Chat Network Illustration"
                   className="w-full h-full object-contain"
                 />
@@ -135,10 +136,10 @@ export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: Invite
                 <CardHeader className="space-y-4 pb-4 pt-8 px-8">
                   <div className="flex flex-col items-center text-center">
                     <h2 className="text-3xl text-gray-900 dark:text-white">
-                      {t('welcome', 'Welcome')}
+                      {t.welcome}
                     </h2>
                     <p className="text-gray-600 dark:text-gray-400 mt-2">
-                      {t('enterInviteCode', 'Enter your invite code to continue')}
+                      {t.enterInviteCode}
                     </p>
                   </div>
                 </CardHeader>
@@ -147,12 +148,12 @@ export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: Invite
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="space-y-2">
                       <Label htmlFor="inviteCode" className="text-gray-700 dark:text-gray-300">
-                        {t('inviteCode', 'Invite Code')}
+                        {t.inviteCode}
                       </Label>
                       <Input
                         id="inviteCode"
                         type="text"
-                        placeholder={t('inviteCodePlaceholder', 'Enter your 6-digit invite code')}
+                        placeholder={t.inviteCodePlaceholder}
                         value={inviteCode}
                         onChange={(e) => {
                           setInviteCode(e.target.value);
@@ -176,7 +177,7 @@ export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: Invite
                       type="submit"
                       className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 rounded-xl shadow-lg shadow-blue-600/30 hover:shadow-xl hover:shadow-blue-600/40 gap-2"
                     >
-                      {t('continue', 'Continue')}
+                      Continue
                       <ArrowRight className="w-4 h-4" />
                     </Button>
 
@@ -186,7 +187,7 @@ export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: Invite
                       </div>
                       <div className="relative flex justify-center">
                         <span className="px-4 bg-white/70 dark:bg-gray-900/70 text-sm text-gray-500 dark:text-gray-400">
-                          {t('alreadyHaveAccount', 'Already have an account?')}
+                          Already have an account?
                         </span>
                       </div>
                     </div>
@@ -198,7 +199,7 @@ export function InviteCodeView({ onInviteCodeSubmit, onNavigateToLogin }: Invite
                       className="w-full h-12 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-all duration-200 rounded-xl gap-2"
                     >
                       <LogIn className="w-4 h-4" />
-                      {t('signIn', 'Sign In')}
+                      Sign In
                     </Button>
                   </form>
                 </CardContent>

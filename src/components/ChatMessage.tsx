@@ -1,8 +1,7 @@
 import React from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Play, Pause, Volume2 } from 'lucide-react';
-import { ImageWithFallback } from './ImageWithFallback';
-import { useTranslation } from 'react-i18next';
+import { ImageWithFallback } from './figma/ImageWithFallback';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -23,21 +22,8 @@ import {
   Info,
   MoreHorizontal,
   Trash2,
+  ChevronRight,
 } from 'lucide-react';
-
-interface GroupedMessage {
-  id: string;
-  message?: string;
-  image?: string;
-  audio?: { url: string; duration: string };
-  video?: { url: string; duration?: string };
-  voiceMessage?: {
-    duration: string;
-    waveform?: number[];
-  };
-  timestamp?: string;
-  status?: 'sending' | 'sent' | 'delivered' | 'read';
-}
 
 interface ChatMessageProps {
   message: string;
@@ -57,10 +43,10 @@ interface ChatMessageProps {
   };
   voiceMessage?: {
     duration: string;
-    waveform?: number[];
+    waveform?: boolean;
   };
   quotedMessage?: string;
-  messages?: GroupedMessage[]; // For grouped messages
+  messages?: any[]; // For grouped messages
   onAvatarClick?: (userName: string) => void;
   onReply?: () => void;
   onShare?: () => void;
@@ -95,7 +81,6 @@ export function ChatMessage({
   onViewDetails,
   onDelete,
 }: ChatMessageProps) {
-  const { t } = useTranslation();
   const [isPlayingAudio, setIsPlayingAudio] = React.useState(false);
   const [isPlayingVideo, setIsPlayingVideo] = React.useState(false);
   const audioRef = React.useRef<HTMLAudioElement>(null);
@@ -106,7 +91,7 @@ export function ChatMessage({
       if (isPlayingAudio) {
         audioRef.current.pause();
       } else {
-        void audioRef.current.play();
+        audioRef.current.play();
       }
       setIsPlayingAudio(!isPlayingAudio);
     }
@@ -117,7 +102,7 @@ export function ChatMessage({
       if (isPlayingVideo) {
         videoRef.current.pause();
       } else {
-        void videoRef.current.play();
+        videoRef.current.play();
       }
       setIsPlayingVideo(!isPlayingVideo);
     }
@@ -150,7 +135,8 @@ export function ChatMessage({
   const renderHTML = (html: string) => {
     // Basic HTML sanitization - remove dangerous tags and attributes
     const sanitize = (dirty: string) => {
-      // TODO: Implement proper sanitization with allowedTags and allowedAttributes
+      const allowedTags = ['b', 'i', 'u', 'strong', 'em', 'br', 'p', 'span', 'div', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'a'];
+      const allowedAttributes = ['href', 'target', 'rel', 'class', 'style'];
       
       // Remove script tags and their content
       let clean = dirty.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
@@ -185,7 +171,7 @@ export function ChatMessage({
     return (
       <div className={`flex gap-2 md:gap-3 ${isSent ? 'flex-row-reverse' : 'flex-row'}`}>
         {!isSent && (
-          <Avatar className="w-8 h-8 md:w-9 md:h-9 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => onAvatarClick?.(userName || '')}>
+          <Avatar className="w-8 h-8 md:w-9 md:h-9 shrink-0 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => onAvatarClick?.(userName || '')}>
             <AvatarImage src={avatar} />
             <AvatarFallback className="text-xs">{userName?.[0] || 'U'}</AvatarFallback>
           </Avatar>
@@ -223,7 +209,7 @@ export function ChatMessage({
                   >
                     <button 
                       onClick={toggleAudioPlay}
-                      className={`w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
+                      className={`w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center shrink-0 ${
                         isSent ? 'bg-white/20 hover:bg-white/30' : 'bg-blue-100 dark:bg-blue-900 hover:bg-blue-200 dark:hover:bg-blue-800'
                       }`}
                     >
@@ -234,12 +220,12 @@ export function ChatMessage({
                       )}
                     </button>
                     <div className="flex-1 min-w-0 flex items-center gap-2">
-                      <Volume2 className="w-4 h-4 flex-shrink-0" />
+                      <Volume2 className="w-4 h-4 shrink-0" />
                       <div className="flex-1 h-1 bg-current/20 rounded-full overflow-hidden">
                         <div className="h-full bg-current/60 w-0 transition-all" style={{ width: '0%' }} />
                       </div>
                     </div>
-                    <span className="text-xs flex-shrink-0">{msg.audio.duration}</span>
+                    <span className="text-xs shrink-0">{msg.audio.duration}</span>
                     <audio
                       ref={audioRef}
                       src={msg.audio.url}
@@ -282,25 +268,25 @@ export function ChatMessage({
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white'
                     }`}
                   >
-                    <button className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                    <button className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 ${
                       isSent ? 'bg-white/20' : 'bg-gray-300 dark:bg-gray-700'
                     }`}>
                       <Play className="w-3 h-3 md:w-4 md:h-4" fill="currentColor" />
                     </button>
                     <div className="flex-1 min-w-0">
-                      {msg.voiceMessage?.waveform && msg.voiceMessage.waveform.length > 0 && (
+                      {msg.voiceMessage.waveform && (
                         <div className="flex items-center gap-0.5 h-5 md:h-6">
-                          {msg.voiceMessage.waveform.map((height, i) => (
+                          {[...Array(20)].map((_, i) => (
                             <div
                               key={i}
                               className={`w-0.5 rounded-full ${isSent ? 'bg-white/60' : 'bg-gray-400 dark:bg-gray-500'}`}
-                              style={{ height: `${height}%` }}
+                              style={{ height: `${Math.random() * 100}%` }}
                             />
                           ))}
                         </div>
                       )}
                     </div>
-                    <span className="text-xs flex-shrink-0">{msg.voiceMessage.duration}</span>
+                    <span className="text-xs shrink-0">{msg.voiceMessage.duration}</span>
                   </div>
                 )}
 
@@ -350,7 +336,7 @@ export function ChatMessage({
       <ContextMenuTrigger>
         <div className={`flex gap-2 md:gap-3 ${isSent ? 'flex-row-reverse' : 'flex-row'}`}>
           {!isSent && (
-            <Avatar className="w-8 h-8 md:w-9 md:h-9 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => onAvatarClick?.(userName || '')}>
+            <Avatar className="w-8 h-8 md:w-9 md:h-9 shrink-0 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => onAvatarClick?.(userName || '')}>
               <AvatarImage src={avatar} />
               <AvatarFallback className="text-xs">{userName?.[0] || 'U'}</AvatarFallback>
             </Avatar>
@@ -384,7 +370,7 @@ export function ChatMessage({
               >
                 <button 
                   onClick={toggleAudioPlay}
-                  className={`w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
+                  className={`w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center shrink-0 ${
                     isSent ? 'bg-white/20 hover:bg-white/30' : 'bg-blue-100 dark:bg-blue-900 hover:bg-blue-200 dark:hover:bg-blue-800'
                   }`}
                 >
@@ -395,12 +381,12 @@ export function ChatMessage({
                   )}
                 </button>
                 <div className="flex-1 min-w-0 flex items-center gap-2">
-                  <Volume2 className="w-4 h-4 flex-shrink-0" />
+                  <Volume2 className="w-4 h-4 shrink-0" />
                   <div className="flex-1 h-1 bg-current/20 rounded-full overflow-hidden">
                     <div className="h-full bg-current/60 w-0 transition-all" style={{ width: '0%' }} />
                   </div>
                 </div>
-                <span className="text-xs flex-shrink-0">{audio.duration}</span>
+                <span className="text-xs shrink-0">{audio.duration}</span>
                 <audio
                   ref={audioRef}
                   src={audio.url}
@@ -440,7 +426,7 @@ export function ChatMessage({
                 isSent ? 'bg-blue-500/20 dark:bg-blue-900/30' : 'bg-gray-100 dark:bg-gray-800'
               }`}>
                 <div className={`border-l-4 pl-2.5 md:pl-3 ${isSent ? 'border-blue-600' : 'border-blue-500'}`}>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">{t('chat:you')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">You</p>
                   <p className="text-xs md:text-sm dark:text-gray-200">{quotedMessage}</p>
                 </div>
               </div>
@@ -455,25 +441,25 @@ export function ChatMessage({
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white'
                 }`}
               >
-                <button className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                <button className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 ${
                   isSent ? 'bg-white/20' : 'bg-gray-300 dark:bg-gray-700'
                 }`}>
                   <Play className="w-3 h-3 md:w-4 md:h-4" fill="currentColor" />
                 </button>
                 <div className="flex-1 min-w-0">
-                  {voiceMessage?.waveform && voiceMessage.waveform.length > 0 && (
+                  {voiceMessage.waveform && (
                     <div className="flex items-center gap-0.5 h-5 md:h-6">
-                      {voiceMessage.waveform.map((height, i) => (
+                      {[...Array(20)].map((_, i) => (
                         <div
                           key={i}
                           className={`w-0.5 rounded-full ${isSent ? 'bg-white/60' : 'bg-gray-400 dark:bg-gray-500'}`}
-                          style={{ height: `${height}%` }}
+                          style={{ height: `${Math.random() * 100}%` }}
                         />
                       ))}
                     </div>
                   )}
                 </div>
-                <span className="text-xs flex-shrink-0">{voiceMessage.duration}</span>
+                <span className="text-xs shrink-0">{voiceMessage.duration}</span>
               </div>
             )}
 
@@ -508,52 +494,52 @@ export function ChatMessage({
       <ContextMenuContent className="w-56">
         <ContextMenuItem onClick={onReply}>
           <Reply className="w-4 h-4 mr-2" />
-          {t('chat:reply')}
+          Trả lời
         </ContextMenuItem>
         <ContextMenuItem onClick={onShare}>
           <Share2 className="w-4 h-4 mr-2" />
-          {t('chat:share')}
+          Chia sẻ
         </ContextMenuItem>
         <ContextMenuItem onClick={onCopy}>
           <Copy className="w-4 h-4 mr-2" />
-          {t('chat:copyMessage')}
+          Copy tin nhắn
         </ContextMenuItem>
         <ContextMenuItem onClick={onPin}>
           <Pin className="w-4 h-4 mr-2" />
-          {t('chat:pinMessage')}
+          Ghim tin nhắn
         </ContextMenuItem>
         <ContextMenuItem onClick={onStar}>
           <Star className="w-4 h-4 mr-2" />
-          {t('chat:starMessage')}
+          Đánh dấu tin nhắn
         </ContextMenuItem>
         <ContextMenuItem onClick={onSelectMultiple}>
           <CheckSquare className="w-4 h-4 mr-2" />
-          {t('chat:selectMultiple')}
+          Chọn nhiều tin nhắn
         </ContextMenuItem>
         <ContextMenuItem onClick={onViewDetails}>
           <Info className="w-4 h-4 mr-2" />
-          {t('chat:viewDetails')}
+          Xem chi tiết
         </ContextMenuItem>
         <ContextMenuSub>
           <ContextMenuSubTrigger>
             <MoreHorizontal className="w-4 h-4 mr-2" />
-            {t('chat:moreOptions')}
+            Tùy chọn khác
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-48">
             <ContextMenuItem>
               <Copy className="w-4 h-4 mr-2" />
-              {t('chat:copyLink')}
+              Sao chép link
             </ContextMenuItem>
             <ContextMenuItem>
               <Share2 className="w-4 h-4 mr-2" />
-              {t('chat:forward')}
+              Chuyển tiếp
             </ContextMenuItem>
           </ContextMenuSubContent>
         </ContextMenuSub>
         <ContextMenuSeparator />
         <ContextMenuItem onClick={onDelete} className="text-red-600 dark:text-red-400">
           <Trash2 className="w-4 h-4 mr-2" />
-          {t('chat:delete')}
+          Xóa
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

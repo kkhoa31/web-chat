@@ -1,4 +1,4 @@
-import { RegisterView } from '~/components/RegisterView'
+import { RegisterView } from '../../../components/RegisterView'
 import { useNavigate } from 'react-router-dom'
 
 export default function Register() {

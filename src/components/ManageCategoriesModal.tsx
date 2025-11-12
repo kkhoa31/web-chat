@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -8,6 +8,8 @@ import {
 } from './ui/dialog';
 import { Button } from './ui/button';
 import { GripVertical, X } from 'lucide-react';
+import { useLanguage } from '../lib/contexts/LanguageContext';
+import { useTranslation } from '../lib/translations';
 
 interface Category {
   id: string;
@@ -28,15 +30,15 @@ export function ManageCategoriesModal({
   categories,
   onAddCategory 
 }: ManageCategoriesModalProps) {
-  
-  const { t } = useTranslation("auth");
+  const { language } = useLanguage();
+  const t = useTranslation(language);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px] dark:bg-gray-900 dark:border-gray-700">
         <DialogHeader>
           <div className="flex items-center justify-between">
-            <DialogTitle className="dark:text-white">{t("manageCategories", "manageCategories")}</DialogTitle>
+            <DialogTitle className="dark:text-white">{t.manageCategories}</DialogTitle>
             <button
               onClick={() => onOpenChange(false)}
               className="rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 dark:ring-offset-gray-950"
@@ -75,7 +77,7 @@ export function ManageCategoriesModal({
             variant="ghost"
             className="w-full text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
           >
-            + {t("addCategory", "addCategory")}
+            + {t.addCategory}
           </Button>
         </div>
       </DialogContent>

@@ -1,3 +1,4 @@
+import React from "react";
 import { Moon, Sun, Globe } from "lucide-react";
 import {
   DropdownMenu,
@@ -7,15 +8,13 @@ import {
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { useTheme } from "../lib/contexts/ThemeContext";
-import { useTranslation } from "react-i18next";
+import { useLanguage, Language } from "../lib/contexts/LanguageContext";
+import { useTranslation } from "../lib/translations";
 
 export function ThemeLanguageSwitcher() {
   const { theme, toggleTheme } = useTheme();
-  const { i18n } = useTranslation();
-
-  const changeLanguage = (lng: string) => {
-    void i18n.changeLanguage(lng);
-  };
+  const { language, setLanguage } = useLanguage();
+  const t = useTranslation(language);
 
   return (
     <div className="flex items-center gap-2">
@@ -32,9 +31,9 @@ export function ThemeLanguageSwitcher() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-40">
           <DropdownMenuItem
-            onClick={() => changeLanguage("en")}
+            onClick={() => setLanguage("en")}
             className={
-              i18n.language === "en" ? "bg-blue-50 dark:bg-blue-950" : ""
+              language === "en" ? "bg-blue-50 dark:bg-blue-950" : ""
             }
           >
             <span className="flex items-center gap-2">
@@ -43,14 +42,25 @@ export function ThemeLanguageSwitcher() {
             </span>
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => changeLanguage("zh")}
+            onClick={() => setLanguage("zh")}
             className={
-              i18n.language === "zh" || i18n.language.startsWith("zh") ? "bg-blue-50 dark:bg-blue-950" : ""
+              language === "zh" ? "bg-blue-50 dark:bg-blue-950" : ""
             }
           >
             <span className="flex items-center gap-2">
               <span>🇨🇳</span>
               <span>中文</span>
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => setLanguage("vi")}
+            className={
+              language === "vi" ? "bg-blue-50 dark:bg-blue-950" : ""
+            }
+          >
+            <span className="flex items-center gap-2">
+              <span>🇻🇳</span>
+              <span>Tiếng Việt</span>
             </span>
           </DropdownMenuItem>
         </DropdownMenuContent>
